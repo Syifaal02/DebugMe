@@ -1,0 +1,29 @@
+{
+  "id": "L1-C3",
+  "order": 3,
+  "type": "arrange_code",
+  "prompt": "",
+  "fragments": [
+    {
+      "id": "f1",
+      "text": ""
+    },
+    {
+      "id": "f2",
+      "text": ""
+    },
+    {
+      "id": "f3",
+      "text": ""
+    }
+  ],
+  "answer": [
+    "f1",
+    "f2",
+    "f3"
+  ],
+  "feedbackCorrect": "",
+  "feedbackWrong": "",
+  "hint": null,
+  "xp": null
+}

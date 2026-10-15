@@ -1,0 +1,12 @@
+{
+  "$schema": "../schema/level.schema.json",
+  "id": 4,
+  "slug": "else-if",
+  "order": 4,
+  "title": "ELSE IF",
+  "description": "",
+  "keyConcepts": [],
+  "xpBonus": 20,
+  "materials": [],
+  "challenges": []
+}

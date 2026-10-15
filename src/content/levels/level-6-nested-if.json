@@ -1,0 +1,12 @@
+{
+  "$schema": "../schema/level.schema.json",
+  "id": 6,
+  "slug": "nested-if",
+  "order": 6,
+  "title": "Nested IF",
+  "description": "",
+  "keyConcepts": [],
+  "xpBonus": 20,
+  "materials": [],
+  "challenges": []
+}

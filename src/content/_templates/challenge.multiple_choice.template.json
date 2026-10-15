@@ -1,0 +1,30 @@
+{
+  "id": "L1-C1",
+  "order": 1,
+  "type": "multiple_choice",
+  "prompt": "",
+  "code": null,
+  "options": [
+    {
+      "id": "A",
+      "text": ""
+    },
+    {
+      "id": "B",
+      "text": ""
+    },
+    {
+      "id": "C",
+      "text": ""
+    },
+    {
+      "id": "D",
+      "text": ""
+    }
+  ],
+  "answer": "A",
+  "feedbackCorrect": "",
+  "feedbackWrong": "",
+  "hint": null,
+  "xp": null
+}

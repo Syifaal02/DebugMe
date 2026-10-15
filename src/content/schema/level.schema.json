@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DebugMe Level",
+  "type": "object",
+  "required": ["id", "slug", "order", "title", "description", "keyConcepts", "xpBonus", "materials", "challenges"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "integer", "minimum": 1 },
+    "slug": { "type": "string" },
+    "order": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "keyConcepts": { "type": "array", "items": { "type": "string" } },
+    "xpBonus": { "type": "integer", "minimum": 0 },
+    "materials": { "type": "array", "items": { "$ref": "#/definitions/material" } },
+    "challenges": { "type": "array", "items": { "$ref": "#/definitions/challenge" } }
+  },
+  "definitions": {
+    "code": {
+      "type": "object",
+      "required": ["filename", "source"],
+      "properties": { "filename": { "type": "string" }, "source": { "type": "string" } }
+    },
+    "option": {
+      "type": "object",
+      "required": ["id", "text"],
+      "properties": { "id": { "type": "string" }, "text": { "type": "string" } }
+    },
+    "material": {
+      "type": "object",
+      "required": ["id", "order", "title", "paragraphs", "code", "realExample", "note"],
+      "properties": {
+        "id": { "type": "string" },
+        "order": { "type": "integer" },
+        "title": { "type": "string" },
+        "paragraphs": { "type": "array", "items": { "type": "string" } },
+        "code": { "oneOf": [{ "$ref": "#/definitions/code" }, { "type": "null" }] },
+        "realExample": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "required": ["id", "order", "type", "prompt", "feedbackCorrect", "feedbackWrong", "hint", "xp"],
+      "properties": {
+        "id": { "type": "string" },
+        "order": { "type": "integer" },
+        "type": { "enum": ["multiple_choice", "fill_code", "arrange_code", "run_code"] },
+        "prompt": { "type": "string" },
+        "feedbackCorrect": { "type": "string" },
+        "feedbackWrong": { "type": "string" },
+        "hint": { "type": ["string", "null"] },
+        "xp": { "type": ["integer", "null"] },
+        "code": { "oneOf": [{ "$ref": "#/definitions/code" }, { "type": "null" }] },
+        "options": { "type": "array" },
+        "answer": {},
+        "fragments": { "type": "array", "items": { "$ref": "#/definitions/option" } },
+        "starterCode": { "$ref": "#/definitions/code" },
+        "expectedOutput": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "multiple_choice" } } }, "then": { "required": ["options", "answer"], "properties": { "options": { "items": { "$ref": "#/definitions/option" } }, "answer": { "type": "string" } } } },
+        { "if": { "properties": { "type": { "const": "fill_code" } } }, "then": { "required": ["code", "options", "answer"], "properties": { "options": { "items": { "type": "string" } }, "answer": { "type": "string" } } } },
+        { "if": { "properties": { "type": { "const": "arrange_code" } } }, "then": { "required": ["fragments", "answer"], "properties": { "answer": { "type": "array", "items": { "type": "string" } } } } },
+        { "if": { "properties": { "type": { "const": "run_code" } } }, "then": { "required": ["starterCode", "expectedOutput"] } }
+      ]
+    }
+  }
+}

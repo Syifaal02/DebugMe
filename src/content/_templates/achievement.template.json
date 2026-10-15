@@ -1,0 +1,10 @@
+{
+  "id": "level-pertama",
+  "title": "",
+  "description": "",
+  "icon": "trophy",
+  "condition": {
+    "type": "levels_completed",
+    "value": 1
+  }
+}

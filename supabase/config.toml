@@ -1,0 +1,11 @@
+# Jalankan `npx supabase init` jika ingin memakai Supabase lokal; file ini minimal.
+project_id = "debugme"
+
+[auth]
+enable_anonymous_sign_ins = true
+
+[functions.check-answer]
+verify_jwt = true
+
+[functions.complete-level]
+verify_jwt = true

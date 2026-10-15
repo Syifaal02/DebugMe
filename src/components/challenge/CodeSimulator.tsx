@@ -1,0 +1,84 @@
+import { useRef, useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
+import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { Button } from '@/components/ui/Button';
+
+/**
+ * Code Simulator: menjalankan kode C di sandbox WebView terisolasi memakai JSCPP
+ * (interpreter C berbasis JavaScript). Output printf dikirim balik lewat postMessage.
+ *
+ * TODO(Front End 1): bundel jscpp secara lokal (assets/) agar bisa offline;
+ * saat ini dimuat dari CDN jsDelivr.
+ */
+const SANDBOX_HTML = `<!doctype html><html><head><meta name="viewport" content="width=device-width">
+<script src="https://cdn.jsdelivr.net/npm/JSCPP@2.0.9/dist/JSCPP.es5.min.js"></script></head><body><script>
+function send(o){window.ReactNativeWebView.postMessage(JSON.stringify(o));}
+document.addEventListener('message', handle); window.addEventListener('message', handle);
+function handle(e){
+  var out='';
+  try {
+    JSCPP.run(e.data, '', { stdio: { write: function(s){ out += s; } }, maxTimeout: 3000 });
+    send({ ok: true, output: out });
+  } catch (err) { send({ ok: false, output: out, error: String(err) }); }
+}
+send({ ready: true });
+</script></body></html>`;
+
+interface Props {
+  initialCode: string;
+  onOutput: (output: string) => void;
+  disabled?: boolean;
+}
+
+export function CodeSimulator({ initialCode, onOutput, disabled }: Props) {
+  const ref = useRef<WebView>(null);
+  const [code, setCode] = useState(initialCode);
+  const [output, setOutput] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+
+  const onMessage = (e: WebViewMessageEvent) => {
+    const msg = JSON.parse(e.nativeEvent.data);
+    if (msg.ready) return;
+    setRunning(false);
+    const text = msg.ok ? msg.output : `${msg.output}\n[error] ${msg.error}`;
+    setOutput(text);
+    if (msg.ok) onOutput(msg.output);
+  };
+
+  const run = () => {
+    setRunning(true);
+    ref.current?.postMessage(code);
+  };
+
+  return (
+    <View>
+      <TextInput
+        multiline
+        editable={!disabled}
+        value={code}
+        onChangeText={setCode}
+        autoCapitalize="none"
+        autoCorrect={false}
+        className="min-h-[160px] rounded-xl border-2 border-white/70 bg-code-bg p-3 font-mono text-[13px] text-code-text"
+        textAlignVertical="top"
+      />
+      <Button title="Jalankan Kode" icon="play" variant="secondary" onPress={run} loading={running} className="mt-3" />
+      {output !== null ? (
+        <View className="mt-3 rounded-xl bg-black p-3">
+          <Text className="mb-1 font-mono text-[11px] text-code-comment">Output</Text>
+          <Text className="font-mono text-[13px] text-green-400">{output || '(kosong)'}</Text>
+        </View>
+      ) : null}
+      <View style={{ height: 0, width: 0, overflow: 'hidden' }}>
+        <WebView
+          ref={ref}
+          originWhitelist={['*']}
+          source={{ html: SANDBOX_HTML }}
+          onMessage={onMessage}
+          javaScriptEnabled
+          incognito
+        />
+      </View>
+    </View>
+  );
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L1-C2",
+  "order": 2,
+  "type": "fill_code",
+  "prompt": "",
+  "code": {
+    "filename": "main.c",
+    "source": "int nilai = 100;\nprintf(\"%d\", nilai ___ 100);"
+  },
+  "options": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "answer": "",
+  "feedbackCorrect": "",
+  "feedbackWrong": "",
+  "hint": null,
+  "xp": null
+}

@@ -1,0 +1,15 @@
+{
+  "id": "L1-C4",
+  "order": 4,
+  "type": "run_code",
+  "prompt": "",
+  "starterCode": {
+    "filename": "main.c",
+    "source": ""
+  },
+  "expectedOutput": "",
+  "feedbackCorrect": "",
+  "feedbackWrong": "",
+  "hint": null,
+  "xp": null
+}

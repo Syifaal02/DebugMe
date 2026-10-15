@@ -1,0 +1,12 @@
+{
+  "$schema": "../schema/level.schema.json",
+  "id": 7,
+  "slug": "final-challenge",
+  "order": 7,
+  "title": "Final Challenge",
+  "description": "",
+  "keyConcepts": [],
+  "xpBonus": 20,
+  "materials": [],
+  "challenges": []
+}

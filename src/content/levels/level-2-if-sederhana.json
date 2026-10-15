@@ -1,0 +1,12 @@
+{
+  "$schema": "../schema/level.schema.json",
+  "id": 2,
+  "slug": "if-sederhana",
+  "order": 2,
+  "title": "IF Sederhana",
+  "description": "",
+  "keyConcepts": [],
+  "xpBonus": 20,
+  "materials": [],
+  "challenges": []
+}
