@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { Button } from '@/components/ui/Button';
+import { monoText } from '@/constants/theme';
 
 /**
  * Code Simulator: menjalankan kode C di sandbox WebView terisolasi memakai JSCPP
@@ -59,14 +60,15 @@ export function CodeSimulator({ initialCode, onOutput, disabled }: Props) {
         onChangeText={setCode}
         autoCapitalize="none"
         autoCorrect={false}
-        className="min-h-[160px] rounded-xl border-2 border-white/70 bg-code-bg p-3 font-mono text-[13px] text-code-text"
+        className="min-h-[160px] bg-code-bg p-4 font-mono text-[14px] text-code-text"
+        style={monoText}
         textAlignVertical="top"
       />
       <Button title="Jalankan Kode" icon="play" variant="secondary" onPress={run} loading={running} className="mt-3" />
       {output !== null ? (
-        <View className="mt-3 rounded-xl bg-black p-3">
-          <Text className="mb-1 font-mono text-[11px] text-code-comment">Output</Text>
-          <Text className="font-mono text-[13px] text-green-400">{output || '(kosong)'}</Text>
+        <View className="mt-3 bg-code-head p-4">
+          <Text className="mb-1 font-body-md text-[12px] text-sky-light">Output</Text>
+          <Text className="font-mono text-[13px] text-[#C3E88D]" style={monoText}>{output || '(kosong)'}</Text>
         </View>
       ) : null}
       <View style={{ height: 0, width: 0, overflow: 'hidden' }}>

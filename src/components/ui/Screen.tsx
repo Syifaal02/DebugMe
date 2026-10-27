@@ -1,24 +1,25 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-import { SkyBackground } from './SkyBackground';
 
 interface Props {
   children: ReactNode;
   scroll?: boolean;
   className?: string;
   edges?: Edge[];
+  /** Bagian tetap di atas konten (mis. LessonHeader). */
+  header?: ReactNode;
   footer?: ReactNode;
-  /** 'sky' = latar langit (default). 'plain' = latar polos lama (dipakai Profil). */
-  tone?: 'sky' | 'plain';
+  /** Latar belakang tambahan (mis. SoftBackground di layar auth). */
+  background?: ReactNode;
 }
 
-/** Wrapper layar standar: safe area + latar + footer opsional (tombol LANJUTKAN). */
-export function Screen({ children, scroll, className = '', edges = ['top', 'bottom'], footer, tone = 'sky' }: Props) {
-  const sky = tone === 'sky';
+/** Wrapper layar standar: safe area + latar #FCF8FF + header/footer opsional (tombol LANJUTKAN). */
+export function Screen({ children, scroll, className = '', edges = ['top', 'bottom'], header, footer, background }: Props) {
   return (
-    <SafeAreaView edges={edges} className={`flex-1 ${sky ? 'bg-sky' : 'bg-surface'}`}>
-      {sky ? <SkyBackground /> : null}
+    <SafeAreaView edges={edges} className="flex-1 bg-surface">
+      {background}
+      {header}
       {scroll ? (
         <ScrollView contentContainerClassName={`px-5 pb-8 ${className}`} showsVerticalScrollIndicator={false}>
           {children}
@@ -26,7 +27,7 @@ export function Screen({ children, scroll, className = '', edges = ['top', 'bott
       ) : (
         <View className={`flex-1 px-5 ${className}`}>{children}</View>
       )}
-      {footer ? <View className="px-5 pb-3 pt-2">{footer}</View> : null}
+      {footer ? <View className="bg-surface px-5 pb-3 pt-3">{footer}</View> : null}
     </SafeAreaView>
   );
 }

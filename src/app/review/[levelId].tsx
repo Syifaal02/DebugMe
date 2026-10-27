@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { CodeBlock } from '@/components/learning/CodeBlock';
 import { InfoBox } from '@/components/learning/InfoBox';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RichText } from '@/components/ui/RichText';
 import { Screen } from '@/components/ui/Screen';
@@ -16,23 +17,28 @@ export default function Review() {
   const { level } = useLevel(Number(levelId));
 
   return (
-    <Screen scroll>
-      <View className="flex-row items-center gap-3 py-3">
-        <Pressable onPress={() => router.back()} hitSlop={10} className="h-9 w-9 items-center justify-center rounded-full bg-white/70">
-          <Ionicons name="arrow-back" size={20} color={colors.night} />
-        </Pressable>
-        <Text className="flex-1 font-heading text-lg text-night" numberOfLines={1}>
-          {level ? `${level.order}. ${level.title}` : 'Materi'}
-        </Text>
-      </View>
+    <Screen
+      scroll
+      className="pt-5"
+      header={
+        <View className="flex-row items-center gap-4 border-b border-surface-low px-5 py-4">
+          <Pressable onPress={() => router.back()} hitSlop={10}>
+            <Ionicons name="arrow-back" size={26} color={colors.ink} />
+          </Pressable>
+          <Text className="flex-1 font-body-bold text-xl text-ink" numberOfLines={1}>
+            {level ? `${level.order}. ${level.title}` : 'Materi'}
+          </Text>
+        </View>
+      }
+    >
       {level && level.materials.length === 0 ? <EmptyState title="Materi belum diisi" /> : null}
       {level?.materials
         .slice()
         .sort((a, b) => a.order - b.order)
         .map((m, i) => (
-          <Card key={m.id} className="mb-6">
-            <Text className="font-mono-bold text-[11px] uppercase text-sky-ink">Materi {i + 1}</Text>
-            <Text className="mb-2 mt-1 font-heading text-xl text-night">{m.title}</Text>
+          <Card key={m.id} className="mb-5 p-5">
+            <Chip label={`Materi ${i + 1}`} icon="school" tone="sky" />
+            <Text className="mb-2 mt-3 font-body-xb text-2xl text-ink">{m.title}</Text>
             {m.paragraphs.map((p, j) => (
               <RichText key={j} className="mb-2">
                 {p}

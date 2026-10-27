@@ -2,10 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Screen } from '@/components/ui/Screen';
-import { Title } from '@/components/ui/Title';
 import { STREAK_CHALLENGE_DAYS, STREAK_CHALLENGE_XP } from '@/constants/gamification';
 import { colors } from '@/constants/theme';
 import { useProgressStore } from '@/stores/progressStore';
@@ -19,45 +17,62 @@ export default function Streak() {
   // hari yang termasuk streak minggu ini (mundur dari hari ini)
   const active = new Set(Array.from({ length: Math.min(streak, 7) }, (_, i) => (today - i + 7) % 7));
   const day = Math.min(streak, STREAK_CHALLENGE_DAYS);
+  // hari target tantangan (bintang emas), selama belum tercapai
+  const goalDay = day < STREAK_CHALLENGE_DAYS ? (today + STREAK_CHALLENGE_DAYS - day) % 7 : -1;
 
   return (
     <Screen footer={<Button title="LANJUTKAN" iconRight="arrow-forward" onPress={() => router.dismissTo('/(tabs)')} />}>
       <View className="flex-1 items-center justify-center">
-        <View className="items-center">
-          <Ionicons name="flame" size={180} color={colors.sun} />
-          <View className="absolute bottom-6 h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-night">
-            <Text className="font-display text-2xl text-white">{streak}</Text>
+        <View className="h-[250px] w-[220px] items-center justify-center">
+          <Ionicons name="flame" size={240} color={colors.flame} style={{ position: 'absolute', top: -10 }} />
+          <Ionicons name="flame" size={130} color={colors.flameLight} style={{ position: 'absolute', bottom: 30 }} />
+          <View className="absolute bottom-2 h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-ink">
+            <Text className="font-body-xb text-4xl text-white">{streak}</Text>
           </View>
         </View>
-        <Title className="mt-4">Tantangan diterima!</Title>
-        <Text className="mt-1 text-center font-body text-sm text-night">Bangun kebiasaan belajar dengan menjaga runtutanmu.</Text>
+        <Text className="mt-5 font-body-xb text-[28px] text-ink">Tantangan diterima!</Text>
+        <Text className="mt-1 px-6 text-center font-body-md text-base text-ink-soft">Bangun kebiasaan belajar dengan menjaga runtutanmu.</Text>
       </View>
 
-      <Card className="mb-3">
+      <View className="mb-3 rounded-3xl border-2 border-surface-high bg-white px-3 py-4">
         <View className="flex-row justify-between">
-          {DAYS.map((d, i) => (
-            <View key={i} className="items-center gap-1">
-              <View className={`h-9 w-9 items-center justify-center rounded-full ${active.has(i) ? 'bg-sun' : 'bg-lavender'}`}>
-                {active.has(i) ? <Ionicons name="checkmark" size={16} color={colors.night} /> : null}
+          {DAYS.map((d, i) => {
+            const on = active.has(i);
+            const goal = i === goalDay;
+            return (
+              <View key={i} className="items-center gap-2">
+                <View
+                  className={`h-10 w-10 items-center justify-center rounded-full ${
+                    on ? 'bg-primary' : goal ? 'border-2 border-sun-dark bg-sun-pale' : 'bg-surface-high'
+                  }`}
+                >
+                  {on ? <Ionicons name="checkmark" size={20} color="#FFFFFF" /> : null}
+                  {goal ? <Ionicons name="star-outline" size={16} color={colors.sunInk} /> : null}
+                </View>
+                <Text className={`text-[13px] ${on ? 'font-body-bold text-primary' : 'font-body-md text-ink-muted'}`}>{d}</Text>
               </View>
-              <Text className={`font-mono text-[11px] ${i === today ? 'text-night' : 'text-night/50'}`}>{d}</Text>
-            </View>
-          ))}
+            );
+          })}
         </View>
-      </Card>
-      <Card className="mb-2 flex-row items-center gap-3">
-        <Ionicons name="flame" size={28} color={colors.amber} />
+      </View>
+      <View className="mb-2 flex-row items-center gap-4 rounded-3xl border-2 border-surface-high bg-white p-4">
+        <View className="h-12 w-12 items-center justify-center">
+          <Ionicons name="flame" size={44} color={colors.flame} />
+          <View className="absolute -bottom-1 -right-2 h-7 w-7 items-center justify-center rounded-full border-2 border-sun-dark bg-sun">
+            <Ionicons name="star" size={12} color={colors.ink} />
+          </View>
+        </View>
         <View className="flex-1">
           <View className="flex-row justify-between">
-            <Text className="font-heading text-base text-night">Tantangan {STREAK_CHALLENGE_DAYS} Hari</Text>
-            <Text className="font-mono-bold text-xs text-night">+ {STREAK_CHALLENGE_XP} XP</Text>
+            <Text className="font-body-bold text-lg text-ink">Tantangan {STREAK_CHALLENGE_DAYS} Hari</Text>
+            <Text className="font-body-bold text-sm text-sun-deep">+ {STREAK_CHALLENGE_XP} XP</Text>
           </View>
-          <Text className="font-mono text-[11px] text-night/70">
+          <Text className="font-body-bold text-xs text-ink-soft">
             HARI {day} DARI {STREAK_CHALLENGE_DAYS}
           </Text>
-          <ProgressBar value={day / STREAK_CHALLENGE_DAYS} className="mt-2" />
+          <ProgressBar value={day / STREAK_CHALLENGE_DAYS} className="mt-2" color="bg-primary" />
         </View>
-      </Card>
+      </View>
     </Screen>
   );
 }

@@ -5,6 +5,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { MAX_HEARTS } from '@/constants/gamification';
+import { colors } from '@/constants/theme';
 import { useHeartTimer } from '@/hooks/useHeartTimer';
 import { useLearningPath } from '@/hooks/useLearningPath';
 import { formatCountdown } from '@/lib/date';
@@ -35,68 +36,100 @@ export default function Profile() {
   const joined = user ? new Date(user.createdAt).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) : '';
 
   return (
-    <Screen scroll tone="plain">
-      <View className="flex-row items-center justify-between py-3">
-        <Pressable onPress={() => router.back()} hitSlop={10}>
-          <Ionicons name="arrow-back" size={22} color="#14142B" />
-        </Pressable>
-        <Text className="text-base font-bold text-ink">Profil Saya</Text>
-        <View className="w-6" />
-      </View>
-
-      <View className="items-center rounded-3xl bg-brand-light p-5">
-        <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-brand-sky bg-white">
-          {user?.avatarUrl ? (
-            <Image source={{ uri: user.avatarUrl }} className="h-full w-full" />
-          ) : (
-            <Ionicons name="person" size={36} color="#0B4F7A" />
-          )}
+    <Screen
+      scroll
+      className="pt-5"
+      header={
+        <View className="flex-row items-center justify-between border-b border-surface-low px-5 py-3">
+          <Pressable onPress={() => router.back()} hitSlop={10} className="w-11">
+            <Ionicons name="arrow-back" size={26} color={colors.ink} />
+          </Pressable>
+          <Text className="font-body-bold text-xl text-ink">Profil Saya</Text>
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-primary">
+            <Ionicons name="person-outline" size={20} color="#FFFFFF" />
+          </View>
         </View>
-        <Text className="mt-2 text-xl font-extrabold text-ink">{user?.username ?? 'Siswa'}</Text>
-        <Text className="mt-1 rounded-full bg-white px-3 py-1 text-[11px] text-ink-soft">
-          {user?.isGuest ? 'Siswa Tamu' : 'Siswa SMK PPLG'} • Pemula Percabangan
-        </Text>
-        {joined ? <Text className="mt-1 text-[11px] text-ink-soft">Belajar sejak {joined}</Text> : null}
+      }
+    >
+      {/* Kartu identitas */}
+      <View className="items-center overflow-hidden rounded-[32px] bg-surface-low px-5 pb-5 pt-6">
+        <View className="absolute -right-10 -top-8 h-44 w-44 rounded-full bg-sky-tint" />
+        <View className="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-sun-pale" />
+        <View>
+          <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-sky-light bg-white">
+            {user?.avatarUrl ? (
+              <Image source={{ uri: user.avatarUrl }} className="h-full w-full" />
+            ) : (
+              <Ionicons name="person" size={44} color={colors.primary} />
+            )}
+          </View>
+          <View className="absolute -bottom-1 -right-1 h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-mint-bright">
+            <Ionicons name="checkmark-circle" size={18} color={colors.mint} />
+          </View>
+        </View>
+        <Text className="mt-3 font-body-xb text-[28px] text-ink">{user?.username ?? 'Siswa'}</Text>
+        <View className="mt-1 flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1.5">
+          <Ionicons name="school" size={14} color={colors.primary} />
+          <Text className="font-body-sb text-[13px] text-ink-soft">
+            {user?.isGuest ? 'Siswa Tamu' : 'Siswa SMK RPL'} • Pemula Percabangan
+          </Text>
+        </View>
+        {joined ? (
+          <View className="mt-2 flex-row items-center gap-1.5">
+            <Ionicons name="calendar-outline" size={14} color={colors.inkMuted} />
+            <Text className="font-body-md text-[13px] text-ink-muted">Belajar sejak {joined}</Text>
+          </View>
+        ) : null}
       </View>
 
-      <View className="mt-4 flex-row flex-wrap gap-3">
-        <Tile icon="star" bg="bg-xp-light" color="#F5A623" value={String(totalXp)} label="Total XP" />
+      {/* Statistik */}
+      <View className="mt-5 flex-row flex-wrap justify-between gap-y-3">
+        <Tile icon="star" bg="bg-sun" color={colors.ink} value={String(totalXp)} label="Total XP" />
         <Tile
           icon="heart"
-          bg="bg-heart-light"
-          color="#E5484D"
+          bg="bg-danger-soft"
+          color={colors.danger}
           value={`${hearts}/${MAX_HEARTS}`}
-          label={hearts < MAX_HEARTS && remaining > 0 ? `Pulih dalam ${formatCountdown(remaining)}` : 'Hati'}
+          label={hearts < MAX_HEARTS && remaining > 0 ? `+1 dalam ${formatCountdown(remaining)}` : 'Hati penuh'}
         />
-        <Tile icon="flame" bg="bg-brand-light" color="#F5A623" value={`${currentStreak} Hari`} label="Api aktif" />
-        <Tile icon="checkmark-circle" bg="bg-success-light" color="#2EB67D" value={`${completedCount}/${nodes.length}`} label="Level Selesai" />
+        <Tile icon="flame" bg="bg-sky-soft" color={colors.flame} value={`${currentStreak} Hari`} label="Api aktif" />
+        <Tile icon="checkmark-circle" bg="bg-mint-bright" color={colors.mintDeep} value={`${completedCount}/${nodes.length}`} label="Level Selesai" />
       </View>
 
-      <View className="mt-4 flex-row items-center gap-3 rounded-2xl bg-xp-light p-4">
-        <Ionicons name="trophy" size={20} color="#F5A623" />
+      {/* Rekor */}
+      <View className="mt-5 flex-row items-center gap-4 bg-sun-rekor px-5 py-5">
+        <View className="h-12 w-12 items-center justify-center rounded-full bg-sun">
+          <Ionicons name="medal-outline" size={22} color={colors.sunInk} />
+        </View>
         <View>
-          <Text className="text-[11px] font-bold uppercase text-ink-soft">Rekor Belajar</Text>
-          <Text className="font-bold text-ink">Runtutan terbaik: {bestStreak} hari</Text>
+          <Text className="font-body-bold text-[13px] uppercase text-sun-deep">Rekor Belajar</Text>
+          <Text className="font-body-sb text-xl text-ink">Runtutan terbaik: {bestStreak} hari</Text>
         </View>
       </View>
 
-      <Text className="mb-2 mt-6 font-bold text-ink">
-        Pencapaian Saya ({achievements.length}/{defs.length})
-      </Text>
-      {defs.length === 0 ? <Text className="text-xs text-ink-muted">Belum ada achievement. Isi src/content/achievements.json.</Text> : null}
-      <View className="gap-2">
+      {/* Pencapaian */}
+      <View className="mb-3 mt-7 flex-row items-center gap-2">
+        <Text className="font-body-bold text-2xl text-ink">Pencapaian Saya</Text>
+        <View className="rounded-full bg-sky-light px-2.5 py-0.5">
+          <Text className="font-body-bold text-sm text-primary-deep">
+            {achievements.length}/{defs.length}
+          </Text>
+        </View>
+      </View>
+      {defs.length === 0 ? <Text className="font-body text-xs text-ink-muted">Belum ada achievement. Isi src/content/achievements.json.</Text> : null}
+      <View className="gap-3">
         {defs.map((a) => {
           const got = achievements.includes(a.id);
           return (
-            <View key={a.id} className={`flex-row items-center gap-3 rounded-2xl bg-white p-3 ${got ? '' : 'opacity-50'}`}>
-              <View className={`h-10 w-10 items-center justify-center rounded-full ${got ? 'bg-success-light' : 'bg-surface-muted'}`}>
-                <Ionicons name={a.icon as keyof typeof Ionicons.glyphMap} size={18} color={got ? '#2EB67D' : '#A0A3BD'} />
+            <View key={a.id} className={`flex-row items-center gap-4 bg-white p-4 ${got ? '' : 'opacity-60'}`}>
+              <View className={`h-14 w-14 items-center justify-center rounded-full ${got ? 'bg-mint-bright' : 'bg-sky-soft'}`}>
+                <Ionicons name={a.icon as keyof typeof Ionicons.glyphMap} size={24} color={got ? colors.mintDeep : colors.primary} />
               </View>
               <View className="flex-1">
-                <Text className="font-semibold text-ink">{a.title}</Text>
-                <Text className="text-[11px] text-ink-soft">{a.description}</Text>
+                <Text className="font-body-sb text-lg text-ink">{a.title}</Text>
+                <Text className="font-body text-[13px] text-ink-ghost">{a.description}</Text>
               </View>
-              {got ? <Ionicons name="checkmark" size={16} color="#2EB67D" /> : <Ionicons name="lock-closed" size={14} color="#A0A3BD" />}
+              {got ? <Ionicons name="checkmark" size={20} color={colors.mint} /> : <Ionicons name="lock-closed" size={16} color={colors.inkFaint} />}
             </View>
           );
         })}
@@ -109,13 +142,13 @@ export default function Profile() {
 
 function Tile({ icon, bg, color, value, label }: { icon: keyof typeof Ionicons.glyphMap; bg: string; color: string; value: string; label: string }) {
   return (
-    <View className="flex-row items-center gap-2 rounded-2xl bg-white p-3" style={{ width: '48%' }}>
-      <View className={`h-9 w-9 items-center justify-center rounded-full ${bg}`}>
-        <Ionicons name={icon} size={16} color={color} />
+    <View className="flex-row items-center gap-3 bg-white p-3" style={{ width: '48.5%' }}>
+      <View className={`h-12 w-12 items-center justify-center rounded-full ${bg}`}>
+        <Ionicons name={icon} size={22} color={color} />
       </View>
       <View className="flex-1">
-        <Text className="font-extrabold text-ink">{value}</Text>
-        <Text className="text-[10px] text-ink-soft" numberOfLines={1}>
+        <Text className="font-body-xb text-xl text-ink">{value}</Text>
+        <Text className="font-body text-[12px] text-ink-muted" numberOfLines={1}>
           {label}
         </Text>
       </View>

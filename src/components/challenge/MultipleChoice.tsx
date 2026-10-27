@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { CodeBlock } from '@/components/learning/CodeBlock';
+import { monoText } from '@/constants/theme';
 import type { MultipleChoiceChallenge } from '@/types/content';
 
 interface Props {
@@ -14,7 +15,7 @@ export function MultipleChoice({ challenge, value, onChange, disabled }: Props) 
   return (
     <View>
       {challenge.code ? <CodeBlock code={challenge.code} /> : null}
-      <View className="mt-2 gap-3">
+      <View className="mt-1 gap-3">
         {challenge.options.map((o) => {
           const selected = value === o.id;
           return (
@@ -22,14 +23,16 @@ export function MultipleChoice({ challenge, value, onChange, disabled }: Props) 
               key={o.id}
               disabled={disabled}
               onPress={() => onChange(o.id)}
-              className={`flex-row items-center gap-3 rounded-2xl border-2 px-3 py-3.5 ${
-                selected ? 'border-sun bg-white' : 'border-white/70 bg-white/60'
+              className={`min-h-[64px] flex-row items-center gap-4 rounded-3xl px-4 py-3 ${
+                selected ? 'border-2 border-b-[5px] border-sky-light bg-sky-tint' : 'border-b-[5px] border-surface-line bg-white'
               }`}
             >
-              <View className={`h-8 w-8 items-center justify-center rounded-full ${selected ? 'bg-sun' : 'bg-lavender'}`}>
-                <Text className="font-heading text-sm text-night">{o.id}</Text>
+              <View className={`h-10 w-10 items-center justify-center rounded-full ${selected ? 'bg-primary' : 'bg-sky-soft'}`}>
+                <Text className={`font-body-bold text-sm ${selected ? 'text-white' : 'text-primary-deep'}`}>{o.id}</Text>
               </View>
-              <Text className="flex-1 font-mono text-[14px] text-night">{o.text}</Text>
+              <Text className="flex-1 font-mono text-base text-ink" style={monoText}>
+                {o.text}
+              </Text>
             </Pressable>
           );
         })}

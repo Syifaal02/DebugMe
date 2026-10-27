@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Mascot } from '@/components/ui/Mascot';
 import { Screen } from '@/components/ui/Screen';
-import { Title } from '@/components/ui/Title';
+import { colors } from '@/constants/theme';
 import { useHeartTimer } from '@/hooks/useHeartTimer';
 import { formatCountdown } from '@/lib/date';
 
@@ -29,19 +29,20 @@ export default function HeartsEmpty() {
       }
     >
       <View className="flex-1 items-center justify-center">
-        <Mascot size={180} />
-        <View className="mt-6 flex-row items-center gap-2">
-          <Ionicons name={refilled ? 'heart' : 'heart-dislike'} size={28} color="#E5484D" />
-          <Title>{refilled ? 'Heart sudah pulih!' : 'Heart habis'}</Title>
+        <View className="items-center">
+          <View className="absolute bottom-0 h-8 w-48 rounded-full bg-sky-tint" />
+          <Mascot size={200} />
         </View>
-        <Text className="mt-2 text-center font-body text-sm text-night">
-          {refilled
-            ? 'Ayo lanjutkan challenge-mu.'
-            : 'Istirahat sebentar, baca ulang materinya. Heart akan pulih dalam:'}
+        <View className="mt-6 flex-row items-center gap-2 rounded-full bg-danger-soft px-4 py-2">
+          <Ionicons name={refilled ? 'heart' : 'heart-dislike'} size={22} color={colors.danger} />
+          <Text className="font-body-bold text-lg text-danger">{refilled ? 'Heart sudah pulih!' : 'Heart habis'}</Text>
+        </View>
+        <Text className="mt-3 px-4 text-center font-body-md text-base text-ink-soft">
+          {refilled ? 'Ayo lanjutkan challenge-mu.' : 'Istirahat sebentar, baca ulang materinya. Heart akan pulih dalam:'}
         </Text>
         {!refilled ? (
-          <View className="mt-4 rounded-2xl border border-white/70 bg-white/60 px-6 py-3">
-            <Text className="font-mono-bold text-5xl text-heart">{formatCountdown(remaining)}</Text>
+          <View className="mt-5 rounded-3xl border-2 border-surface-high bg-white px-8 py-4">
+            <Text className="font-mono-bold text-5xl text-danger">{formatCountdown(remaining)}</Text>
           </View>
         ) : null}
       </View>

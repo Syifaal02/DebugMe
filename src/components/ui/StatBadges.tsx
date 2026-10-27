@@ -6,9 +6,9 @@ import { useProgressStore } from '@/stores/progressStore';
 
 function Pill({ icon, color, value }: { icon: keyof typeof Ionicons.glyphMap; color: string; value: string }) {
   return (
-    <View className="flex-row items-center gap-1 rounded-full bg-white/90 px-2.5 py-1">
-      <Ionicons name={icon} size={13} color={color} />
-      <Text className="font-mono-bold text-xs text-night">{value}</Text>
+    <View className="flex-row items-center gap-1 rounded-full bg-white px-2.5 py-1.5">
+      <Ionicons name={icon} size={15} color={color} />
+      <Text className="font-body-bold text-sm text-ink">{value}</Text>
     </View>
   );
 }
@@ -19,9 +19,9 @@ export function StatBadges() {
   const { currentStreak, totalXp } = useProgressStore();
   return (
     <View className="flex-row gap-1.5">
-      <Pill icon="flame" color={colors.amber} value={String(currentStreak)} />
-      <Pill icon="heart" color={colors.heart} value={String(hearts)} />
-      <Pill icon="star" color={colors.amber} value={String(totalXp)} />
+      <Pill icon="flame" color={currentStreak > 0 ? colors.flame : colors.inkFaint} value={`${currentStreak} Hari`} />
+      <Pill icon="heart" color={colors.danger} value={String(hearts)} />
+      <Pill icon="star" color={colors.sunInk} value={String(totalXp)} />
     </View>
   );
 }

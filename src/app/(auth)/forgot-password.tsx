@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
+import { BrandHeader } from '@/components/ui/BrandHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Mascot } from '@/components/ui/Mascot';
 import { Screen } from '@/components/ui/Screen';
+import { SoftBackground } from '@/components/ui/SoftBackground';
 import { TextField } from '@/components/ui/TextField';
-import { Title } from '@/components/ui/Title';
 import { useAuthStore } from '@/stores/authStore';
 
 /** Lupa Sandi — kirim tautan reset ke email. (PIC: Front End 2, desain belum ada di wireframe) */
@@ -23,21 +23,15 @@ export default function ForgotPassword() {
   };
 
   return (
-    <Screen scroll>
-      <View className="mt-8 items-center">
-        <Mascot size={90} />
-        <Title className="mt-2">Lupa Kata Sandi?</Title>
-        <Text className="mb-6 mt-1 text-center font-body text-sm text-night/70">
-          Masukkan email akunmu, kami akan mengirim tautan untuk mengatur ulang kata sandi.
-        </Text>
-      </View>
-      <Card className="rounded-3xl p-5">
-        <TextField label="Email" icon="at" keyboardType="email-address" value={email} onChangeText={setEmail} />
-        {error ? <Text className="mb-3 font-body text-sm text-danger">{error}</Text> : null}
-        {sent ? <Text className="mb-3 font-body text-sm text-leaf-dark">Tautan reset sudah dikirim. Cek email kamu.</Text> : null}
-        <Button title="KIRIM TAUTAN" onPress={submit} loading={loading} />
+    <Screen scroll background={<SoftBackground />}>
+      <BrandHeader title="Lupa Kata Sandi?" subtitle="Kami kirim tautan untuk mengatur ulang sandimu." />
+      <Card className="mt-6 rounded-[28px] p-6">
+        <TextField label="Email" icon="at" keyboardType="email-address" placeholder="nama@smk.sch.id" value={email} onChangeText={setEmail} />
+        {error ? <Text className="mb-3 font-body-md text-sm text-danger">{error}</Text> : null}
+        {sent ? <Text className="mb-3 font-body-md text-sm text-mint">Tautan reset sudah dikirim. Cek email kamu.</Text> : null}
+        <Button title="KIRIM TAUTAN" iconRight="arrow-forward" onPress={submit} loading={loading} className="mt-1" />
       </Card>
-      <Button title="Kembali ke Login" variant="outline" onPress={() => router.back()} className="mt-4" />
+      <Button title="Kembali ke Login" variant="ghost" icon="arrow-back" onPress={() => router.back()} className="mt-4" />
     </Screen>
   );
 }

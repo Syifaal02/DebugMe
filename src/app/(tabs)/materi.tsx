@@ -1,10 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { AppHeader } from '@/components/ui/AppHeader';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Screen } from '@/components/ui/Screen';
-import { Title } from '@/components/ui/Title';
 import { colors } from '@/constants/theme';
 import { useLearningPath } from '@/hooks/useLearningPath';
 
@@ -14,36 +13,41 @@ export default function Materi() {
   const available = nodes.filter((n) => n.state !== 'locked');
 
   return (
-    <Screen scroll edges={['top']}>
-      <Title className="mt-4">Materi</Title>
-      <Text className="mb-4 font-body text-sm text-night">Baca ulang materi yang sudah kamu buka.</Text>
-      {available.length === 0 ? <EmptyState title="Belum ada materi" /> : null}
-      <View className="gap-3">
-        {nodes.map(({ level, state }) => {
-          const locked = state === 'locked';
-          const done = state === 'completed';
-          return (
-            <Pressable key={level.id} disabled={locked} onPress={() => router.push(`/review/${level.id}`)}>
-              <Card className={`flex-row items-center gap-3 ${locked ? 'opacity-50' : ''}`}>
-                <View className={`h-11 w-11 items-center justify-center rounded-xl ${done ? 'bg-lavender' : 'bg-sun'}`}>
-                  <Ionicons
-                    name={locked ? 'lock-closed' : done ? 'checkmark' : 'book-outline'}
-                    size={18}
-                    color={done ? colors.leafDark : colors.night}
-                  />
-                </View>
-                <View className="flex-1">
-                  <Text className="font-heading text-base text-night">
-                    {level.order}. {level.title}
-                  </Text>
-                  <Text className="font-mono text-xs text-night/60">{level.materials.length} materi</Text>
-                </View>
-                {!locked ? <Ionicons name="chevron-forward" size={16} color={colors.night} /> : null}
-              </Card>
-            </Pressable>
-          );
-        })}
-      </View>
-    </Screen>
+    <View className="flex-1 bg-surface">
+      <AppHeader />
+      <ScrollView contentContainerClassName="px-5 pb-10 pt-5" showsVerticalScrollIndicator={false}>
+        <Text className="font-body-xb text-2xl text-ink">Materi</Text>
+        <Text className="mb-4 mt-1 font-body text-sm text-ink-soft">Baca ulang materi yang sudah kamu buka.</Text>
+        {available.length === 0 ? <EmptyState title="Belum ada materi" /> : null}
+        <View className="gap-3">
+          {nodes.map(({ level, state }) => {
+            const locked = state === 'locked';
+            const done = state === 'completed';
+            return (
+              <Pressable key={level.id} disabled={locked} onPress={() => router.push(`/review/${level.id}`)}>
+                <Card className={`flex-row items-center gap-4 ${locked ? 'opacity-60' : ''}`}>
+                  <View
+                    className={`h-12 w-12 items-center justify-center rounded-full ${done ? 'bg-mint-bright' : locked ? 'bg-surface-high' : 'bg-sky-soft'}`}
+                  >
+                    <Ionicons
+                      name={locked ? 'lock-closed' : done ? 'checkmark' : 'book-outline'}
+                      size={20}
+                      color={done ? colors.mint : locked ? colors.inkFaint : colors.primary}
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-body-bold text-base text-ink">
+                      {level.order}. {level.title}
+                    </Text>
+                    <Text className="font-body text-[13px] text-ink-muted">{level.materials.length} materi</Text>
+                  </View>
+                  {!locked ? <Ionicons name="chevron-forward" size={18} color={colors.inkSoft} /> : null}
+                </Card>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </View>
   );
 }

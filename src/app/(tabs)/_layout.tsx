@@ -13,23 +13,32 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.night,
-        tabBarInactiveTintColor: colors.skyInk,
-        tabBarStyle: { backgroundColor: colors.skyPale, borderTopColor: '#FFFFFF', borderTopWidth: 1, height: 64, paddingBottom: 8 },
-        tabBarLabelStyle: { fontSize: 11, fontFamily: 'SpaceGrotesk_700Bold' },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.inkSoft,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.surfaceLow, height: 72, paddingTop: 8, paddingBottom: 10 },
+        tabBarLabelStyle: { fontSize: 13, fontFamily: 'PlusJakartaSans_700Bold' },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Home', tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} /> }}
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'home' : 'home-outline'} color={color} size={24} />,
+        }}
       />
       <Tabs.Screen
         name="materi"
-        options={{ title: 'Materi', tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" color={color} size={size} /> }}
+        options={{
+          title: 'Materi',
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'book' : 'book-outline'} color={color} size={24} />,
+        }}
       />
       <Tabs.Screen
         name="progress"
-        options={{ title: 'Progress', tabBarIcon: ({ color, size }) => <Ionicons name="analytics-outline" color={color} size={size} /> }}
+        options={{
+          title: 'Progress',
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'analytics' : 'analytics-outline'} color={color} size={24} />,
+        }}
       />
     </Tabs>
   );

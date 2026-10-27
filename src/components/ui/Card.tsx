@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { cardShadow } from '@/constants/theme';
 
-const shadow = { shadowColor: '#0F0069', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 2 };
-
-/** Kartu kaca (glass) di atas latar langit: putih transparan + garis putih. */
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+/** Kartu putih dengan bayangan lembut. `outlined` = garis tepi abu-ungu tanpa bayangan (Pelajaran Selesai, Streak). */
+export function Card({ children, className = '', outlined }: { children: ReactNode; className?: string; outlined?: boolean }) {
   return (
-    <View className={`rounded-2xl border border-white/70 bg-white/60 p-4 ${className}`} style={shadow}>
+    <View
+      className={`rounded-3xl bg-white p-4 ${outlined ? 'border-2 border-surface-high' : ''} ${className}`}
+      style={outlined ? undefined : cardShadow}
+    >
       {children}
     </View>
   );

@@ -9,7 +9,7 @@ import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RichText } from '@/components/ui/RichText';
 import { Screen } from '@/components/ui/Screen';
-import { titleShadow } from '@/constants/theme';
+import { colors } from '@/constants/theme';
 import { useLevel } from '@/hooks/useModule';
 
 /** Microlearning: Pelajari Konsep → Lihat Contoh Penerapan → Lanjutkan Materi → Interactive Challenge. */
@@ -18,7 +18,7 @@ export default function Learn() {
   const { level, loading } = useLevel(Number(levelId));
   const [index, setIndex] = useState(0);
 
-  if (loading || !level) return <ActivityIndicator className="flex-1 bg-sky" color="#0F0069" />;
+  if (loading || !level) return <ActivityIndicator className="flex-1 bg-surface" color={colors.primary} />;
   const materials = [...level.materials].sort((a, b) => a.order - b.order);
   const m = materials[index];
   const isLast = index >= materials.length - 1;
@@ -26,19 +26,18 @@ export default function Learn() {
   const next = () => (isLast ? router.replace(`/lesson/${level.id}/challenge`) : setIndex((i) => i + 1));
 
   return (
-    <Screen scroll footer={<Button title="LANJUTKAN" iconRight="arrow-forward" onPress={next} />}>
-      <LessonHeader progress={materials.length ? (index + 1) / materials.length : 0} />
+    <Screen
+      scroll
+      className="pt-5"
+      header={<LessonHeader progress={materials.length ? index / materials.length : 0} />}
+      footer={<Button title="LANJUTKAN" iconRight="arrow-forward" onPress={next} />}
+    >
       {!m ? (
-        <EmptyState
-          title="Materi belum diisi"
-          message={`Tambahkan materi di src/content/levels/ untuk level "${level.title}".`}
-        />
+        <EmptyState title="Materi belum diisi" message={`Tambahkan materi di src/content/levels/ untuk level "${level.title}".`} />
       ) : (
         <View>
-          <Chip label={`Level ${level.order} • Materi ${index + 1}/${materials.length}`} icon="school" />
-          <Text className="mb-3 mt-3 font-display text-3xl text-white" style={titleShadow}>
-            {m.title}
-          </Text>
+          <Chip label={`Level ${level.order} • Materi ${index + 1}/${materials.length}`} icon="school" tone="sky" />
+          <Text className="mb-3 mt-3 font-body-xb text-[30px] leading-10 text-ink">{m.title}</Text>
           {m.paragraphs.map((p, i) => (
             <RichText key={i} className="mb-3">
               {p}

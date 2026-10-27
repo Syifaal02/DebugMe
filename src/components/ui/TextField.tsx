@@ -14,22 +14,22 @@ export function TextField({ label, icon, secure, right, ...input }: Props) {
   const [hidden, setHidden] = useState(Boolean(secure));
   return (
     <View className="mb-4">
-      <View className="mb-1.5 flex-row items-center justify-between">
-        <Text className="font-heading text-xs uppercase tracking-wider text-night">{label}</Text>
+      <View className="mb-2 flex-row items-center justify-between">
+        <Text className="font-body-bold text-[13px] uppercase text-ink">{label}</Text>
         {right}
       </View>
-      <View className="flex-row items-center gap-2 rounded-xl border border-white bg-white/80 px-3">
-        {icon ? <Ionicons name={icon} size={18} color={colors.skyInk} /> : null}
+      <View className="min-h-[54px] flex-row items-center gap-3 rounded-2xl bg-surface-low px-4">
+        {icon ? <Ionicons name={icon} size={20} color={colors.inkSoft} /> : null}
         <TextInput
-          className="flex-1 py-3 font-body text-base text-night"
-          placeholderTextColor={colors.inkMuted}
+          className="flex-1 py-3 font-body-md text-base text-ink"
+          placeholderTextColor={colors.inkFaint}
           secureTextEntry={hidden}
           autoCapitalize="none"
           {...input}
         />
         {secure ? (
           <Pressable onPress={() => setHidden((h) => !h)} hitSlop={8}>
-            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.skyInk} />
+            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.inkSoft} />
           </Pressable>
         ) : null}
       </View>

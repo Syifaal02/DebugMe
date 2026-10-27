@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Design system DebugMe (PIC: Front End 2). Warna & font mengikuti frame Figma "Home Load".
+// Design system DebugMe (PIC: Front End 2). Warna diambil langsung dari prototype Figma (palet ala Material 3).
 module.exports = {
   content: ['./src/**/*.{ts,tsx}'],
   presets: [require('nativewind/preset')],
@@ -8,33 +8,59 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // --- tema langit (dipakai semua layar kecuali Profil) ---
-        sky: { DEFAULT: '#89CDF9', glow: '#8AD2FE', pale: '#DDF0FD', ink: '#38BDF8' },
-        sun: { DEFAULT: '#FBE56A', dark: '#E8C93A' },
+        primary: { DEFAULT: '#00658C', deep: '#005B7F', ink: '#004C6A' },
+        sky: {
+          DEFAULT: '#89CDF9', // latar splash
+          glow: '#8AD2FE',
+          pale: '#DDF0FD',
+          ink: '#38BDF8', // teks biru di splash
+          header: '#91D5FF', // header Home
+          light: '#8BD3FF', // isi progress bar, chip level
+          soft: '#C5E7FF', // lingkaran huruf opsi, chip "% Selesai"
+          tint: '#E6F1FF', // opsi terpilih
+          halo: '#E2EFFF', // lingkaran luar node aktif
+        },
+        sun: {
+          DEFAULT: '#FBE36A', // tombol utama
+          dark: '#DEC651', // tepi bawah tombol
+          soft: '#FEF7D2', // kotak bonus XP
+          chip: '#FDF1B4', // chip "Contoh Nyata"
+          pale: '#FDF4C3',
+          rekor: '#FCF0C3',
+          ink: '#746400',
+          deep: '#6D5E00',
+          num: '#C99A00',
+        },
+        surface: {
+          DEFAULT: '#FCF8FF', // latar layar
+          low: '#F6F2FF', // input, kotak catatan
+          mid: '#F0ECFA', // chip konsep, inline code
+          high: '#EAE6F4', // track progress, tombol nonaktif
+          line: '#E5E0EE',
+          edge: '#D5D2E3',
+        },
+        ink: { DEFAULT: '#1B1A24', soft: '#40484E', muted: '#70787F', faint: '#8C9299', ghost: '#BFC7CF' },
+        mint: { DEFAULT: '#006B53', deep: '#00614B', soft: '#BDF3E3', bright: '#74FAD0' },
+        danger: { DEFAULT: '#BA1A1A', soft: '#FFDAD6', softer: '#FFE5E2' },
+        code: { bg: '#1E2330', head: '#171B26', tab: '#252B3C', text: '#E4E6F0', comment: '#676E95' },
+        // khusus splash (frame "Home Load")
         night: { DEFAULT: '#0F0069', soft: '#3C4A42' },
         lavender: '#EAEDFF',
         leaf: { DEFAULT: '#10B981', dark: '#006C49' },
-        // --- token lama (masih dipakai halaman Profil) ---
-        brand: { DEFAULT: '#076CF7', dark: '#0B4F7A', light: '#E6F4FE', sky: '#8FD3FE' },
-        accent: { DEFAULT: '#F9DC5C', dark: '#E8C33A' },
-        heart: { DEFAULT: '#E5484D', light: '#FDECEC' },
-        xp: { DEFAULT: '#F5A623', light: '#FFF6DB' },
-        success: { DEFAULT: '#2EB67D', light: '#E3F7EE' },
-        danger: { DEFAULT: '#E5484D', light: '#FDECEC' },
-        surface: { DEFAULT: '#F7F5FF', card: '#FFFFFF', muted: '#EEF0F6' },
-        ink: { DEFAULT: '#14142B', soft: '#4E4B66', muted: '#A0A3BD' },
-        code: { bg: '#1E1E2E', text: '#E4E4F0', comment: '#7A7A9A' },
       },
       // Nama font = nama yang didaftarkan useFonts di src/app/_layout.tsx
       fontFamily: {
-        display: ['LilitaOne_400Regular'],
-        heading: ['SpaceGrotesk_700Bold'],
         body: ['PlusJakartaSans_400Regular'],
+        'body-md': ['PlusJakartaSans_500Medium'],
+        'body-sb': ['PlusJakartaSans_600SemiBold'],
         'body-bold': ['PlusJakartaSans_700Bold'],
+        'body-xb': ['PlusJakartaSans_800ExtraBold'],
         mono: ['JetBrainsMono_500Medium'],
         'mono-bold': ['JetBrainsMono_700Bold'],
+        // khusus splash
+        display: ['LilitaOne_400Regular'],
+        heading: ['SpaceGrotesk_700Bold'],
       },
-      borderRadius: { xl2: '20px' },
     },
   },
   plugins: [],

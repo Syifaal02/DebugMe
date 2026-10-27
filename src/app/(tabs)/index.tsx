@@ -1,15 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { LevelNode } from '@/components/learning/LevelNode';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { LevelNode, NODE_CENTER_Y, NODE_ROW_HEIGHT, OFFSETS } from '@/components/learning/LevelNode';
+import { AppHeader } from '@/components/ui/AppHeader';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { Screen } from '@/components/ui/Screen';
-import { StatBadges } from '@/components/ui/StatBadges';
 import { DAILY_XP_TARGET } from '@/constants/gamification';
-import { colors, titleShadow } from '@/constants/theme';
+import { colors } from '@/constants/theme';
 import { useLearningPath } from '@/hooks/useLearningPath';
 import { todayKey } from '@/lib/date';
 import { useHeartStore } from '@/stores/heartStore';
@@ -21,83 +21,102 @@ export default function Home() {
   const { dailyXp, lastActiveDate } = useProgressStore();
   const refreshHearts = useHeartStore((s) => s.refresh);
   const todayXp = lastActiveDate === todayKey() ? dailyXp : 0;
+  const activeIndex = nodes.findIndex((n) => n.state === 'active');
 
   useFocusEffect(useCallback(() => refreshHearts(), [refreshHearts]));
 
   return (
-    <Screen scroll edges={['top']}>
-      <View className="flex-row items-center justify-between py-3">
-        <Text className="font-display text-3xl text-white" style={titleShadow}>
-          Debug<Text className="text-sun">Me</Text>
-        </Text>
-        <View className="flex-row items-center gap-2">
-          <StatBadges />
-          <Pressable onPress={() => router.push('/profile')} className="h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-sun">
-            <Ionicons name="person" size={16} color={colors.night} />
-          </Pressable>
-        </View>
-      </View>
+    <View className="flex-1 bg-surface">
+      <AppHeader />
+      <ScrollView contentContainerClassName="px-5 pb-10 pt-4" showsVerticalScrollIndicator={false}>
+        {loading ? <ActivityIndicator className="mt-10" color={colors.primary} /> : null}
+        {error ? <Text className="mt-6 font-body-md text-danger">{error}</Text> : null}
 
-      {loading ? <ActivityIndicator className="mt-10" color={colors.night} /> : null}
-      {error ? <Text className="mt-6 font-body text-danger">{error}</Text> : null}
-
-      {module ? (
-        <>
-          <Card className="mt-2">
-            <View className="flex-row items-center justify-between">
-              <Chip label={module.title} icon="book" tone="accent" />
-              <Chip label={`${percent}% selesai`} tone="brand" />
-            </View>
-            <Text className="mt-3 font-heading text-xl text-night">Petualangan Percabangan</Text>
-            <ProgressBar value={percent / 100} className="mt-3" />
-            <View className="mt-3 flex-row justify-between">
-              <Legend color={colors.leaf} label={`${completedCount} Selesai`} />
-              <Legend color={colors.sun} label={`${nodes.length - completedCount - lockedCount} Aktif`} />
-              <Legend color={colors.inkMuted} label={`${lockedCount} Terkunci`} />
-            </View>
-          </Card>
-
-          <Pressable onPress={() => router.push('/(tabs)/progress')} className="mt-3">
-            <Card className="flex-row items-center gap-3">
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-sun">
-                <Ionicons name="flag" size={16} color={colors.night} />
+        {module ? (
+          <>
+            <Card className="p-5">
+              <View className="flex-row items-center justify-between">
+                <Chip label={module.title} icon="book-outline" tone="sun" />
+                <Chip label={`${percent}% Selesai`} tone="soft" />
               </View>
-              <View className="flex-1">
-                <View className="flex-row justify-between">
-                  <Text className="font-heading text-sm text-night">Target harian</Text>
-                  <Text className="font-mono-bold text-xs text-night">
-                    {Math.min(todayXp, DAILY_XP_TARGET)}/{DAILY_XP_TARGET} XP
-                  </Text>
-                </View>
-                <ProgressBar value={todayXp / DAILY_XP_TARGET} className="mt-2" />
+              <Text className="mt-4 font-body-xb text-2xl text-ink">Petualangan Percabangan</Text>
+              <ProgressBar value={percent / 100} className="mt-4" />
+              <View className="mt-4 flex-row justify-between">
+                <Legend dot={colors.mint} label={`${completedCount} Selesai`} />
+                <Legend dot={colors.sunDark} label={activeIndex >= 0 ? `Level ${activeIndex + 1} Aktif` : 'Semua Selesai'} active />
+                <Legend dot={colors.surfaceLine} label={`${lockedCount} Terkunci`} muted />
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.night} />
             </Card>
-          </Pressable>
 
-          <View className="mt-4">
-            {nodes.map(({ level, state }, i) => (
-              <LevelNode
-                key={level.id}
-                index={i}
-                title={level.title}
-                challengeCount={level.challenges.length}
-                state={state}
-                onPress={() => router.push(`/level/${level.id}`)}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
-    </Screen>
+            <Pressable onPress={() => router.push('/(tabs)/progress')} className="mt-4">
+              <Card className="flex-row items-center gap-4 py-3.5">
+                <Ionicons name="flag" size={22} color={colors.primary} />
+                <View className="flex-1">
+                  <View className="flex-row justify-between">
+                    <Text className="font-body-sb text-[15px] text-ink">Target harian</Text>
+                    <Text className="font-body-md text-[15px] text-ink-soft">
+                      {Math.min(todayXp, DAILY_XP_TARGET)}/{DAILY_XP_TARGET} XP
+                    </Text>
+                  </View>
+                  <ProgressBar value={todayXp / DAILY_XP_TARGET} className="mt-2 h-2" />
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.inkSoft} />
+              </Card>
+            </Pressable>
+
+            <LearningPath nodes={nodes} />
+          </>
+        ) : null}
+      </ScrollView>
+    </View>
   );
 }
 
-function Legend({ color, label }: { color: string; label: string }) {
+function Legend({ dot, label, active, muted }: { dot: string; label: string; active?: boolean; muted?: boolean }) {
   return (
-    <View className="flex-row items-center gap-1">
-      <View className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
-      <Text className="font-body text-[12px] text-night">{label}</Text>
+    <View className="flex-row items-center gap-1.5">
+      <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: dot }} />
+      <Text className={`text-sm ${active ? 'font-body-sb text-primary' : muted ? 'font-body text-ink-muted' : 'font-body text-ink-soft'}`}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Peta level zig-zag + jalur putus-putus di belakangnya. */
+function LearningPath({ nodes }: { nodes: ReturnType<typeof useLearningPath>['nodes'] }) {
+  const [width, setWidth] = useState(0);
+  const cx = (i: number) => width / 2 + OFFSETS[i % OFFSETS.length];
+  const cy = (i: number) => i * NODE_ROW_HEIGHT + NODE_CENTER_Y;
+  const d = nodes
+    .slice(1)
+    .map((_, k) => {
+      const i = k + 1;
+      // keluar dari sisi bawah node sebelumnya, melengkung, lalu masuk ke node berikutnya (ke arah node berikutnya)
+      const dir = cx(i) >= cx(i - 1) ? 1 : -1;
+      const x0 = cx(i - 1) + dir * 30;
+      const y0 = cy(i - 1) + 34;
+      return `M ${x0} ${y0} C ${x0 + dir * 70} ${y0 + 110} ${cx(i) - dir * 90} ${cy(i) - 90} ${cx(i)} ${cy(i)}`;
+    })
+    .join(' ');
+
+  return (
+    <View className="mt-10" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {width > 0 && nodes.length > 1 ? (
+        <Svg width={width} height={nodes.length * NODE_ROW_HEIGHT} style={{ position: 'absolute', left: 0, top: 0 }}>
+          <Path d={d} stroke={colors.surfaceLine} strokeWidth={7} strokeDasharray="14 12" strokeLinecap="round" fill="none" />
+        </Svg>
+      ) : null}
+      {nodes.map(({ level, state }, i) => (
+        <LevelNode
+          key={level.id}
+          index={i}
+          title={level.title}
+          challengeCount={level.challenges.length}
+          state={state}
+          onPress={() => router.push(`/level/${level.id}`)}
+        />
+      ))}
     </View>
   );
 }

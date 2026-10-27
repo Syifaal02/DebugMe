@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -12,6 +13,7 @@ import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RichText } from '@/components/ui/RichText';
 import { Screen } from '@/components/ui/Screen';
+import { colors } from '@/constants/theme';
 import { useLevel } from '@/hooks/useModule';
 import { todayKey } from '@/lib/date';
 import { challengeService, type Answer } from '@/services/challengeService';
@@ -20,11 +22,11 @@ import { useProgressStore } from '@/stores/progressStore';
 import type { Challenge } from '@/types/content';
 import type { EvaluateResult } from '@/types/user';
 
-const TYPE_LABEL: Record<Challenge['type'], { label: string; icon: 'list' | 'flash' | 'git-merge' | 'play' }> = {
-  multiple_choice: { label: 'Pilihan Ganda', icon: 'list' },
-  fill_code: { label: 'Lengkapi Kode', icon: 'flash' },
-  arrange_code: { label: 'Susun Kode', icon: 'git-merge' },
-  run_code: { label: 'Jalankan Kode', icon: 'play' },
+const TYPE_LABEL: Record<Challenge['type'], { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
+  multiple_choice: { label: 'Pilihan Ganda', icon: 'help-circle-outline' },
+  fill_code: { label: 'Lengkapi Kode', icon: 'flash-outline' },
+  arrange_code: { label: 'Susun Kode', icon: 'git-merge-outline' },
+  run_code: { label: 'Jalankan Kode', icon: 'play-outline' },
 };
 
 /**
@@ -46,7 +48,7 @@ export default function ChallengeScreen() {
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (loading || !level) return <ActivityIndicator className="flex-1 bg-sky" color="#0F0069" />;
+  if (loading || !level) return <ActivityIndicator className="flex-1 bg-surface" color={colors.primary} />;
   const c = challenges[index];
 
   const finish = async () => {
@@ -86,8 +88,7 @@ export default function ChallengeScreen() {
 
   if (!c) {
     return (
-      <Screen footer={<Button title="SELESAIKAN LEVEL" onPress={finish} />}>
-        <LessonHeader progress={1} />
+      <Screen header={<LessonHeader progress={1} />} footer={<Button title="SELESAIKAN LEVEL" onPress={finish} />}>
         <EmptyState title="Soal belum diisi" message={`Tambahkan soal di src/content/levels/ untuk level "${level.title}".`} />
       </Screen>
     );
@@ -97,19 +98,20 @@ export default function ChallengeScreen() {
   const hasAnswer = Array.isArray(answer) ? answer.length > 0 : Boolean(answer);
 
   return (
-    <View className="flex-1 bg-sky">
+    <View className="flex-1 bg-surface">
       <Screen
         scroll
+        className="pt-5"
+        header={<LessonHeader progress={index / challenges.length} />}
         footer={
           result ? null : (
             <Button title="PERIKSA JAWABAN" iconRight="arrow-forward" disabled={!hasAnswer || hearts <= 0} loading={checking} onPress={check} />
           )
         }
       >
-        <LessonHeader progress={index / challenges.length} />
-        <Chip label={t.label} icon={t.icon} tone="accent" />
-        <View className="mb-3 mt-3">
-          <RichText className="font-body-bold text-lg text-night">{c.prompt}</RichText>
+        <Chip label={t.label} icon={t.icon} tone="sun" />
+        <View className="mb-4 mt-3">
+          <RichText className="font-body-bold text-[22px] leading-8 text-ink">{c.prompt}</RichText>
         </View>
 
         {c.type === 'multiple_choice' ? (
@@ -126,16 +128,17 @@ export default function ChallengeScreen() {
         ) : null}
 
         {c.hint && !result ? (
-          <View className="mt-4 rounded-xl border border-white/70 bg-white/60 px-3 py-2">
-            <Text className="font-body text-xs text-night">💡 {c.hint}</Text>
+          <View className="mt-5 flex-row items-center gap-2 rounded-2xl bg-surface-low px-4 py-3">
+            <Ionicons name="bulb-outline" size={16} color={colors.primary} />
+            <Text className="flex-1 font-body-md text-[13px] text-ink-soft">{c.hint}</Text>
           </View>
         ) : null}
-        {error ? <Text className="mt-4 font-body text-sm text-danger">{error}</Text> : null}
+        {error ? <Text className="mt-4 font-body-md text-sm text-danger">{error}</Text> : null}
       </Screen>
 
       {result ? (
         <View className="absolute bottom-0 left-0 right-0">
-          <FeedbackSheet result={result} onContinue={onContinue} continueLabel={result.correct ? 'LANJUTKAN' : 'COBA LAGI'} />
+          <FeedbackSheet result={result} onContinue={onContinue} continueLabel="LANJUTKAN" />
         </View>
       ) : null}
     </View>
