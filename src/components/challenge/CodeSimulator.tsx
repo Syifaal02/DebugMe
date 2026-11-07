@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentType, type Ref } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { WebView as RNWebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 import { Button } from '@/components/ui/Button';
 import { monoText } from '@/constants/theme';
 
@@ -31,8 +31,12 @@ interface Props {
   disabled?: boolean;
 }
 
+// Tipe WebView 14 tidak mencantumkan `ref`, padahal runtime-nya tetap meneruskan ref berisi postMessage().
+type WebViewHandle = { postMessage: (data: string) => void };
+const WebView = RNWebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
+
 export function CodeSimulator({ initialCode, onOutput, disabled }: Props) {
-  const ref = useRef<WebView>(null);
+  const ref = useRef<WebViewHandle>(null);
   const [code, setCode] = useState(initialCode);
   const [output, setOutput] = useState<string | null>(null);
   const [running, setRunning] = useState(false);

@@ -23,21 +23,21 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'home' : 'home-outline'} color={color} size={24} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'home' : 'home-outline'} color={color as string} size={24} />,
         }}
       />
       <Tabs.Screen
         name="materi"
         options={{
           title: 'Materi',
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'book' : 'book-outline'} color={color} size={24} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'book' : 'book-outline'} color={color as string} size={24} />,
         }}
       />
       <Tabs.Screen
         name="progress"
         options={{
           title: 'Progress',
-          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'analytics' : 'analytics-outline'} color={color} size={24} />,
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'analytics' : 'analytics-outline'} color={color as string} size={24} />,
         }}
       />
     </Tabs>
