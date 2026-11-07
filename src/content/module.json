@@ -1,7 +1,7 @@
 {
   "id": 1,
   "title": "Modul 1: Percabangan C",
-  "description": "",
+  "description": "Belajar percabangan bahasa C: kondisi, if, if-else, else if, operator logika, nested if, hingga final challenge seleksi beasiswa.",
   "levelOrder": [
     1,
     2,

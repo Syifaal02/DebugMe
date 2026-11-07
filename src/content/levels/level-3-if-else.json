@@ -4,9 +4,194 @@
   "slug": "if-else",
   "order": 3,
   "title": "IF ELSE",
-  "description": "",
-  "keyConcepts": [],
+  "description": "Pilih tepat satu dari dua jalur dengan `if-else`.",
+  "keyConcepts": [
+    "Dua jalur",
+    "else tanpa kondisi",
+    "Operator modulo %"
+  ],
   "xpBonus": 20,
-  "materials": [],
-  "challenges": []
+  "materials": [
+    {
+      "id": "L3-M1",
+      "order": 1,
+      "title": "Dua Jalur: if-else",
+      "paragraphs": [
+        "Pada if sederhana, jika kondisi salah tidak terjadi apa-apa. Dengan `else`, kita menyediakan **jalur cadangan**: jika kondisi benar jalankan blok pertama, jika salah jalankan blok kedua.",
+        "Tepat **satu** dari dua blok itu pasti dijalankan. `else` tidak punya kondisi sendiri, ia menangkap semua kasus saat kondisi if bernilai `0`.",
+        "Operator `%` (modulo) menghasilkan sisa bagi. Bilangan genap jika sisa bagi 2 adalah 0."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int angka = 7;\n\nif (angka % 2 == 0) {\n    printf(\"%d genap\\n\", angka);\n} else {\n    printf(\"%d ganjil\\n\", angka);\n}"
+      },
+      "realExample": "“Jika hujan, bawa payung. Jika tidak, berangkat tanpa payung.” Hanya satu jalur yang kamu pilih.",
+      "note": "jangan menulis kondisi setelah `else`. `else (angka % 2 != 0)` adalah kesalahan sintaks di C."
+    },
+    {
+      "id": "L3-M2",
+      "order": 2,
+      "title": "Blok Berisi Banyak Perintah",
+      "paragraphs": [
+        "Blok if dan else boleh berisi lebih dari satu perintah, selama berada di dalam `{ }` yang sama.",
+        "Contoh: memeriksa PIN ATM, lalu membayar menggunakan saldo. Jika saldo kurang, tampilkan berapa kekurangannya."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int pin = 1234;\nif (pin == 1234) {\n    printf(\"Akses diterima\\n\");\n} else {\n    printf(\"Akses ditolak\\n\");\n}\n\nint saldo = 20000;\nint harga = 25000;\nif (saldo >= harga) {\n    saldo = saldo - harga;\n    printf(\"Sisa saldo: %d\\n\", saldo);\n} else {\n    int kurang = harga - saldo;\n    printf(\"Saldo kurang %d\\n\", kurang);\n}"
+      },
+      "realExample": null,
+      "note": "di C, teks (string) tidak bisa dibandingkan dengan `==`. Contoh password di atas memakai PIN berupa angka. Untuk teks dipakai `strcmp(a, b) == 0`."
+    },
+    {
+      "id": "L3-M3",
+      "order": 3,
+      "title": "if-else vs Dua if Terpisah",
+      "paragraphs": [
+        "Dua `if` dengan kondisi berlawanan hasilnya terlihat sama, tetapi `if-else` lebih aman dan efisien.",
+        "**if-else:** kondisi dicek satu kali dan tepat satu blok pasti jalan. Jika batas diubah, cukup ubah di satu tempat.",
+        "**Dua if terpisah:** kondisi dicek dua kali. Jika kondisinya tidak benar-benar berlawanan, bisa dua blok jalan atau tidak ada sama sekali."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int umur = 17;\n\n// kurang aman: dua if\nif (umur >= 17) {\n    printf(\"Boleh\\n\");\n}\nif (umur < 17) {\n    printf(\"Belum\\n\");\n}\n\n// lebih baik: if-else\nif (umur >= 17) {\n    printf(\"Boleh\\n\");\n} else {\n    printf(\"Belum\\n\");\n}"
+      },
+      "realExample": null,
+      "note": "gunakan if-else untuk pilihan ya/tidak yang saling berlawanan."
+    }
+  ],
+  "challenges": [
+    {
+      "id": "L3-C1",
+      "order": 1,
+      "type": "multiple_choice",
+      "prompt": "Apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "int angka = 7;\nif (angka % 2 == 0) {\n    printf(\"Genap\");\n} else {\n    printf(\"Ganjil\");\n}"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Genap"
+        },
+        {
+          "id": "B",
+          "text": "Ganjil"
+        },
+        {
+          "id": "C",
+          "text": "Genap lalu Ganjil"
+        },
+        {
+          "id": "D",
+          "text": "Error"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Benar! `7 % 2` hasilnya 1, bukan 0, jadi masuk ke `else`.",
+      "feedbackWrong": "`7 % 2` adalah sisa bagi 7 oleh 2, yaitu 1. Karena `1 == 0` salah, blok else yang dijalankan: “Ganjil”.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L3-C2",
+      "order": 2,
+      "type": "multiple_choice",
+      "prompt": "Pada struktur if-else, berapa blok yang dijalankan?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "Selalu 0"
+        },
+        {
+          "id": "B",
+          "text": "Tepat 1"
+        },
+        {
+          "id": "C",
+          "text": "Selalu 2"
+        },
+        {
+          "id": "D",
+          "text": "Bisa 0 atau 2"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Tepat! if-else selalu menjalankan tepat satu dari dua blok.",
+      "feedbackWrong": "Jika kondisi benar, blok if jalan. Jika salah, blok else jalan. Tidak mungkin keduanya atau tidak ada sama sekali.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L3-C3",
+      "order": 3,
+      "type": "multiple_choice",
+      "prompt": "Jika umur = 17, apa outputnya?",
+      "code": {
+        "filename": "main.c",
+        "source": "if (umur >= 17) {\n    printf(\"Boleh\");\n} else {\n    printf(\"Belum\");\n}"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Boleh"
+        },
+        {
+          "id": "B",
+          "text": "Belum"
+        },
+        {
+          "id": "C",
+          "text": "Boleh lalu Belum"
+        },
+        {
+          "id": "D",
+          "text": "Error"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "Benar! `17 >= 17` bernilai benar, jadi blok if dijalankan.",
+      "feedbackWrong": "Perhatikan nilai batas: 17 lebih besar **atau sama dengan** 17 bernilai benar, sehingga “Boleh” yang tercetak.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L3-C4",
+      "order": 4,
+      "type": "fill_code",
+      "prompt": "Lengkapi kondisi untuk mengecek apakah angka genap.",
+      "code": {
+        "filename": "main.c",
+        "source": "int angka = 8;\nif (angka ___ 2 == 0) {\n    printf(\"Genap\");\n} else {\n    printf(\"Ganjil\");\n}"
+      },
+      "options": [
+        "%",
+        "/",
+        "*",
+        "-"
+      ],
+      "answer": "%",
+      "feedbackCorrect": "Mantap! `%` menghasilkan sisa bagi. Angka genap jika sisa bagi 2 sama dengan 0.",
+      "feedbackWrong": "Jawaban yang benar: `%` (modulo). `/` menghasilkan hasil bagi, bukan sisa bagi. Genap artinya sisa bagi 2 adalah 0.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L3-C5",
+      "order": 5,
+      "type": "run_code",
+      "prompt": "Ubah nilai `x` agar program mencetak “Positif”, lalu tekan Jalankan Kode.",
+      "starterCode": {
+        "filename": "main.c",
+        "source": "#include <stdio.h>\n\nint main() {\n    int x = 0;\n    if (x > 0) {\n        printf(\"Positif\");\n    } else {\n        printf(\"Non-positif\");\n    }\n    return 0;\n}"
+      },
+      "expectedOutput": "Positif",
+      "feedbackCorrect": "Berhasil! Nilai `x` yang lebih besar dari 0 membuat kondisi benar, sehingga blok if dijalankan.",
+      "feedbackWrong": "Output belum “Positif”. Ingat: 0 tidak lebih besar dari 0. Ganti `x` dengan angka positif, misalnya 5.",
+      "hint": "Nilai 0 masuk ke else. Coba angka lebih dari 0.",
+      "xp": null
+    }
+  ]
 }

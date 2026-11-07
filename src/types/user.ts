@@ -15,8 +15,10 @@ export interface Gamification {
   heartLostAt: string | null;
   currentStreak: number;
   bestStreak: number;
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD — hari terakhir ada aktivitas (dasar reset XP harian). */
   lastActiveDate: string | null;
+  /** YYYY-MM-DD — hari terakhir streak diperpanjang (= menyelesaikan pelajaran). */
+  streakDate: string | null;
   /** XP yang didapat hari ini (target harian). */
   dailyXp: number;
 }
@@ -41,5 +43,5 @@ export interface EvaluateResult {
   /** Jawaban benar, hanya dikirim setelah siswa salah (untuk remedial). */
   correctAnswer?: string | string[];
   /** Total XP & streak terbaru setelah jawaban ini diproses. */
-  totals: Pick<Gamification, 'totalXp' | 'dailyXp' | 'currentStreak' | 'bestStreak' | 'lastActiveDate'>;
+  totals: Pick<Gamification, 'totalXp' | 'dailyXp' | 'currentStreak' | 'bestStreak' | 'lastActiveDate' | 'streakDate'>;
 }

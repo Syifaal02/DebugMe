@@ -7,13 +7,15 @@ import { DAILY_XP_TARGET } from '@/constants/gamification';
 import { colors } from '@/constants/theme';
 import { useLearningPath } from '@/hooks/useLearningPath';
 import { todayKey } from '@/lib/date';
-import { accuracy } from '@/services/gamificationRules';
+import { accuracy, effectiveStreak } from '@/services/gamificationRules';
 import { useProgressStore } from '@/stores/progressStore';
 
 /** Tab Progress — XP, target harian, streak, dan akurasi per level. (PIC: Front End 2, desain belum ada di wireframe) */
 export default function Progress() {
   const { nodes, completedCount } = useLearningPath();
-  const { totalXp, dailyXp, lastActiveDate, currentStreak, bestStreak } = useProgressStore();
+  const progress = useProgressStore();
+  const { totalXp, dailyXp, lastActiveDate, bestStreak } = progress;
+  const currentStreak = effectiveStreak(progress);
   const todayXp = lastActiveDate === todayKey() ? dailyXp : 0;
 
   return (

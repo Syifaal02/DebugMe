@@ -4,9 +4,190 @@
   "slug": "final-challenge",
   "order": 7,
   "title": "Final Challenge",
-  "description": "",
-  "keyConcepts": [],
-  "xpBonus": 20,
-  "materials": [],
-  "challenges": []
+  "description": "Gabungkan semua materi untuk membangun sistem seleksi beasiswa “Bintang Muda”.",
+  "keyConcepts": [
+    "Validasi data",
+    "Gerbang kelayakan",
+    "Hitung persentase"
+  ],
+  "xpBonus": 50,
+  "materials": [
+    {
+      "id": "L7-M1",
+      "order": 1,
+      "title": "Misi: Seleksi Beasiswa",
+      "paragraphs": [
+        "Kamu developer di sebuah kampus. Buat program yang memutuskan apakah mahasiswa diterima beasiswa, dan berapa persen potongan UKT-nya.",
+        "Data masukan: `ipk` (0,00 sampai 4,00), `semester` (1 sampai 14), `aktif` (1/0), `penghasilan` orang tua per bulan (0 ke atas), `prestasi` nasional (1/0), dan `sanksi` disiplin (0 ke atas).",
+        "**Tahap 1, validasi:** jika ada data di luar rentang, cetak DATA TIDAK VALID dan hentikan proses. Simpan hasilnya di variabel `data_valid` memakai `&&`."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "double ipk = 3.40;\nint semester = 4, penghasilan = 5000000;\nint sanksi = 0;\n\nint data_valid = ipk >= 0 && ipk <= 4\n    && semester >= 1 && semester <= 14\n    && penghasilan >= 0 && sanksi >= 0;\n\nif (!data_valid) {\n    printf(\"DATA TIDAK VALID\\n\");\n} else {\n    printf(\"Lanjut ke tahap 2\\n\");\n}"
+      },
+      "realExample": null,
+      "note": "ingat jebakan C: `0 <= ipk <= 4` selalu bernilai benar. Rentang wajib memakai `&&`."
+    },
+    {
+      "id": "L7-M2",
+      "order": 2,
+      "title": "Tahap 2: Gerbang Kelayakan",
+      "paragraphs": [
+        "Syarat dicek berurutan dan hanya **alasan penolakan pertama** yang ditampilkan, jadi kita memakai satu rantai `else if`, bukan lima if terpisah.",
+        "Urutan: (1) mahasiswa aktif, (2) semester minimal 3, (3) tidak punya sanksi, (4) IPK minimal 3,00, (5) penghasilan paling tinggi Rp15.000.000, **kecuali** IPK minimal 3,75.",
+        "Syarat 5 butuh `&&`: ditolak hanya jika penghasilan melebihi batas **dan** IPK di bawah 3,75. Mencapai `else` terakhir berarti semua gerbang lolos."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int aktif = 1, semester = 4, sanksi = 0;\ndouble ipk = 3.40;\nint penghasilan = 5000000;\n\nif (!aktif) {\n    printf(\"DITOLAK: tidak aktif\\n\");\n} else if (semester < 3) {\n    printf(\"DITOLAK: minimal semester 3\\n\");\n} else if (sanksi > 0) {\n    printf(\"DITOLAK: memiliki sanksi\\n\");\n} else if (ipk < 3.00) {\n    printf(\"DITOLAK: IPK minimal 3.00\\n\");\n} else if (penghasilan > 15000000\n           && ipk < 3.75) {\n    printf(\"DITOLAK: penghasilan melebihi\\n\");\n} else {\n    printf(\"Lolos semua gerbang\\n\");\n}"
+      },
+      "realExample": null,
+      "note": "Dimas (IPK 3,60, semester 2) ditolak karena semester, walau syarat lain mungkin juga bermasalah. Hanya alasan pertama yang tampil."
+    },
+    {
+      "id": "L7-M3",
+      "order": 3,
+      "title": "Tahap 3: Hitung Persentase",
+      "paragraphs": [
+        "**A. Kategori:** IPK ≥ 3,75 Platinum 100%, ≥ 3,50 Gold 75%, ≥ 3,25 Silver 50%, sisanya Bronze 25%.",
+        "**B. Bantuan ekonomi:** penghasilan sampai Rp3 juta tambah 25%, sampai Rp6 juta tambah 10%, di atasnya tambah 0%.",
+        "**C. Bonus prestasi:** tambah 10%. Terakhir, jika total lebih dari 100%, potong menjadi 100%.",
+        "A dan B memakai rantai karena pilihannya saling meniadakan. C dan batas 100% memakai if terpisah karena independen dan harus dikerjakan paling akhir."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "double ipk = 3.40;\nint penghasilan = 5000000, prestasi = 1;\nint persen;\n\nif (ipk >= 3.75) persen = 100;\nelse if (ipk >= 3.50) persen = 75;\nelse if (ipk >= 3.25) persen = 50;\nelse persen = 25;\n\nif (penghasilan <= 3000000) {\n    persen = persen + 25;\n} else if (penghasilan <= 6000000) {\n    persen = persen + 10;\n}\nif (prestasi) {\n    persen = persen + 10;\n}\nif (persen > 100) {\n    persen = 100;\n}\nprintf(\"Beasiswa: %d persen\\n\", persen);"
+      },
+      "realExample": "Bella: IPK 3,40 (Silver 50%), penghasilan Rp5 juta (+10%), punya prestasi (+10%). Totalnya 70%.",
+      "note": null
+    }
+  ],
+  "challenges": [
+    {
+      "id": "L7-C1",
+      "order": 1,
+      "type": "multiple_choice",
+      "prompt": "Dimas: IPK 3,60, semester 2, aktif, penghasilan Rp4 juta, tanpa prestasi, tanpa sanksi. Apa hasilnya?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "DITERIMA: Gold 85%"
+        },
+        {
+          "id": "B",
+          "text": "DITOLAK: minimal semester 3"
+        },
+        {
+          "id": "C",
+          "text": "DITOLAK: IPK minimal 3.00"
+        },
+        {
+          "id": "D",
+          "text": "DATA TIDAK VALID"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Benar! Gerbang 2 gagal karena semester 2 < 3. Proses berhenti di alasan pertama.",
+      "feedbackWrong": "Datanya valid dan Dimas aktif, tetapi semester 2 kurang dari 3. Rantai else if berhenti di gerbang ini: DITOLAK minimal semester 3.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L7-C2",
+      "order": 2,
+      "type": "multiple_choice",
+      "prompt": "Farhan: IPK 3,90, semester 6, aktif, penghasilan Rp20 juta, tanpa prestasi, tanpa sanksi. Apa hasilnya?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "DITOLAK: penghasilan melebihi batas"
+        },
+        {
+          "id": "B",
+          "text": "DITERIMA: Platinum 100%"
+        },
+        {
+          "id": "C",
+          "text": "DITERIMA: Gold 75%"
+        },
+        {
+          "id": "D",
+          "text": "DATA TIDAK VALID"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Tepat! Penghasilan melebihi batas, tetapi IPK ≥ 3,75 sehingga lolos lewat jalur prestasi akademik.",
+      "feedbackWrong": "Syarat 5 menolak hanya jika penghasilan > 15 juta **dan** IPK < 3,75. IPK Farhan 3,90, jadi lolos. Kategorinya Platinum 100%.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L7-C3",
+      "order": 3,
+      "type": "multiple_choice",
+      "prompt": "Bella: IPK 3,40, semester 4, aktif, penghasilan Rp5 juta, punya prestasi, tanpa sanksi. Berapa persen beasiswanya?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "50%"
+        },
+        {
+          "id": "B",
+          "text": "60%"
+        },
+        {
+          "id": "C",
+          "text": "70%"
+        },
+        {
+          "id": "D",
+          "text": "85%"
+        }
+      ],
+      "answer": "C",
+      "feedbackCorrect": "Benar! Silver 50% + ekonomi 10% + prestasi 10% = 70%.",
+      "feedbackWrong": "Hitung tiap komponen: IPK 3,40 → Silver 50%. Penghasilan 5 juta (≤ 6 juta) → +10%. Prestasi → +10%. Total 70%.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L7-C4",
+      "order": 4,
+      "type": "fill_code",
+      "prompt": "Lengkapi syarat gerbang 5: ditolak jika penghasilan melebihi batas DAN IPK di bawah 3,75.",
+      "code": {
+        "filename": "main.c",
+        "source": "} else if (penghasilan > 15000000 ___ ipk < 3.75) {\n    printf(\"DITOLAK: penghasilan melebihi\");\n}"
+      },
+      "options": [
+        "&&",
+        "||",
+        "!",
+        "=="
+      ],
+      "answer": "&&",
+      "feedbackCorrect": "Mantap! Penolakan butuh kedua hal terjadi sekaligus.",
+      "feedbackWrong": "Jawaban yang benar: `&&`. Dengan `||`, mahasiswa ber-IPK tinggi seperti Farhan ikut ditolak, padahal ia mendapat pengecualian.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L7-C5",
+      "order": 5,
+      "type": "run_code",
+      "prompt": "Program Joko (IPK 3,00, penghasilan Rp7 juta, punya prestasi) belum menambahkan bonus prestasi. Lengkapi bagian TODO agar mencetak “Beasiswa: 35 persen”, lalu jalankan.",
+      "starterCode": {
+        "filename": "main.c",
+        "source": "#include <stdio.h>\n\nint main() {\n    double ipk = 3.00;\n    int penghasilan = 7000000;\n    int prestasi = 1;\n    int persen;\n\n    if (ipk >= 3.75) persen = 100;\n    else if (ipk >= 3.50) persen = 75;\n    else if (ipk >= 3.25) persen = 50;\n    else persen = 25;\n\n    if (penghasilan <= 3000000) {\n        persen = persen + 25;\n    } else if (penghasilan <= 6000000) {\n        persen = persen + 10;\n    }\n\n    // TODO: tambah 10 jika prestasi\n\n    if (persen > 100) persen = 100;\n    printf(\"Beasiswa: %d persen\", persen);\n    return 0;\n}"
+      },
+      "expectedOutput": "Beasiswa: 35 persen",
+      "feedbackCorrect": "Luar biasa, kamu menyelesaikan Final Challenge! Bronze 25% + ekonomi 0% + prestasi 10% = 35%.",
+      "feedbackWrong": "Hasil belum 35 persen. Tambahkan blok `if (prestasi) { persen = persen + 10; }` di bagian TODO, sebelum pembatasan 100%.",
+      "hint": "Tulis: if (prestasi) persen = persen + 10;",
+      "xp": null
+    }
+  ]
 }

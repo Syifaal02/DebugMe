@@ -4,9 +4,206 @@
   "slug": "else-if",
   "order": 4,
   "title": "ELSE IF",
-  "description": "",
-  "keyConcepts": [],
+  "description": "Pilih satu dari banyak jalur dengan rantai `else if`.",
+  "keyConcepts": [
+    "Rantai else if",
+    "Urutan kondisi",
+    "Uji nilai batas"
+  ],
   "xpBonus": 20,
-  "materials": [],
-  "challenges": []
+  "materials": [
+    {
+      "id": "L4-M1",
+      "order": 1,
+      "title": "Banyak Jalur: else if",
+      "paragraphs": [
+        "Bagaimana jika pilihannya lebih dari dua, misalnya nilai huruf A sampai E? Gunakan rantai `else if`.",
+        "Kondisi dicek berurutan dari atas ke bawah. Begitu ada satu yang benar, bloknya dijalankan dan **seluruh sisa rantai dilewati**. `else` di akhir menangkap semua sisa kasus.",
+        "Penelusuran untuk `nilai = 82`: `82 >= 85` salah, lanjut. `82 >= 70` benar, maka grade B dan keluar dari rantai. Kondisi di bawahnya tidak dicek lagi."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int nilai = 82;\nchar grade;\n\nif (nilai >= 85) {\n    grade = 'A';\n} else if (nilai >= 70) {\n    grade = 'B';\n} else if (nilai >= 55) {\n    grade = 'C';\n} else if (nilai >= 40) {\n    grade = 'D';\n} else {\n    grade = 'E';\n}\nprintf(\"Grade: %c\\n\", grade);"
+      },
+      "realExample": null,
+      "note": "`%c` dipakai untuk menampilkan satu karakter, seperti `'B'`. Di Python bentuk ini ditulis `elif`, sedangkan di C ditulis `else if`."
+    },
+    {
+      "id": "L4-M2",
+      "order": 2,
+      "title": "Urutan Kondisi Sangat Penting",
+      "paragraphs": [
+        "Perhatikan versi salah berikut. Kondisi yang paling longgar diletakkan paling atas, sehingga nilai 90 langsung berhenti di grade D.",
+        "Uji nilai batas wajib dilakukan: 90→A, 85→A, 84→B, 70→B, 69→C, 55→C, 54→D, 40→D, 39→E. Di nilai batas inilah bug paling sering bersembunyi."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int nilai = 90;\nchar grade;\n\n// SALAH: yang longgar di atas\nif (nilai >= 40) {\n    grade = 'D';    // 90 berhenti di sini!\n} else if (nilai >= 55) {\n    grade = 'C';\n} else if (nilai >= 70) {\n    grade = 'B';\n} else {\n    grade = 'A';\n}\nprintf(\"Grade: %c\\n\", grade);  // D"
+      },
+      "realExample": null,
+      "note": "aturan urutan: jika memakai `>=`, mulai dari batas **terbesar** ke terkecil. Jika memakai `<`, mulai dari batas **terkecil** ke terbesar. Pilih satu arah dan konsisten."
+    },
+    {
+      "id": "L4-M3",
+      "order": 3,
+      "title": "Arah Sebaliknya & Rantai vs if Terpisah",
+      "paragraphs": [
+        "Contoh BMI memakai arah sebaliknya dengan `<`. Kategori: kurus (< 18,5), normal (< 25), gemuk (< 30), obesitas (30 ke atas).",
+        "Pada kondisi kedua cukup tulis `bmi < 25`, tidak perlu `bmi >= 18.5 && bmi < 25`. Kita hanya sampai di sana jika `bmi < 18.5` sudah salah.",
+        "**Rantai else if:** maksimal satu blok jalan, cocok untuk pilihan yang saling meniadakan (grade, kategori, tarif). **if terpisah:** bisa lebih dari satu yang jalan, cocok untuk syarat independen (bonus yang bisa ditumpuk)."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "float berat = 60;\nfloat tinggi = 1.65;\nfloat bmi = berat / (tinggi * tinggi);\n\nif (bmi < 18.5) {\n    printf(\"Kurus\\n\");\n} else if (bmi < 25) {\n    printf(\"Normal\\n\");\n} else if (bmi < 30) {\n    printf(\"Gemuk\\n\");\n} else {\n    printf(\"Obesitas\\n\");\n}"
+      },
+      "realExample": "Tarif parkir: motor Rp2.000, mobil Rp5.000, truk Rp10.000. Satu kendaraan hanya punya satu tarif, jadi cocok memakai rantai else if.",
+      "note": null
+    }
+  ],
+  "challenges": [
+    {
+      "id": "L4-C1",
+      "order": 1,
+      "type": "multiple_choice",
+      "prompt": "Dengan rantai grade di materi, berapa grade untuk nilai = 85?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "A"
+        },
+        {
+          "id": "B",
+          "text": "B"
+        },
+        {
+          "id": "C",
+          "text": "C"
+        },
+        {
+          "id": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "Benar! 85 memenuhi `nilai >= 85` di kondisi pertama.",
+      "feedbackWrong": "Uji nilai batas: `85 >= 85` bernilai benar, jadi berhenti di kondisi pertama dan mendapat A.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L4-C2",
+      "order": 2,
+      "type": "multiple_choice",
+      "prompt": "Berapa grade untuk nilai = 70?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "A"
+        },
+        {
+          "id": "B",
+          "text": "B"
+        },
+        {
+          "id": "C",
+          "text": "C"
+        },
+        {
+          "id": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Tepat! 70 gagal di `>= 85`, lalu lolos di `>= 70`.",
+      "feedbackWrong": "`70 >= 85` salah, lanjut ke `70 >= 70` yang benar. Jadi grade-nya B.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L4-C3",
+      "order": 3,
+      "type": "multiple_choice",
+      "prompt": "Berapa grade untuk nilai = 54?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "A"
+        },
+        {
+          "id": "B",
+          "text": "B"
+        },
+        {
+          "id": "C",
+          "text": "C"
+        },
+        {
+          "id": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "D",
+      "feedbackCorrect": "Benar! 54 gagal di `>= 85`, `>= 70`, dan `>= 55`, lalu lolos di `>= 40`.",
+      "feedbackWrong": "54 kurang dari 55, jadi bukan C. Kondisi berikutnya `54 >= 40` benar, sehingga grade-nya D.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L4-C4",
+      "order": 4,
+      "type": "multiple_choice",
+      "prompt": "Pada kode SALAH di materi “Urutan Kondisi”, berapa grade untuk nilai = 90?",
+      "code": {
+        "filename": "main.c",
+        "source": "if (nilai >= 40) {\n    grade = 'D';\n} else if (nilai >= 55) {\n    grade = 'C';\n} else if (nilai >= 70) {\n    grade = 'B';\n} else {\n    grade = 'A';\n}"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "A"
+        },
+        {
+          "id": "B",
+          "text": "B"
+        },
+        {
+          "id": "C",
+          "text": "C"
+        },
+        {
+          "id": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "D",
+      "feedbackCorrect": "Tepat! `90 >= 40` sudah benar di kondisi pertama, jadi sisa rantai tidak pernah dicek.",
+      "feedbackWrong": "Rantai berhenti di kondisi benar **pertama**. `90 >= 40` sudah benar, jadi hasilnya D. Inilah alasan urutan kondisi sangat penting.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L4-C5",
+      "order": 5,
+      "type": "fill_code",
+      "prompt": "Tarif masuk wisata: umur sampai 5 tahun gratis, sampai 12 tahun Rp15.000, selebihnya Rp30.000. Lengkapi kodenya.",
+      "code": {
+        "filename": "main.c",
+        "source": "int umur = 10;\nint tarif;\nif (umur <= 5) {\n    tarif = 0;\n} ___ (umur <= 12) {\n    tarif = 15000;\n} else {\n    tarif = 30000;\n}"
+      },
+      "options": [
+        "else if",
+        "elif",
+        "if",
+        "else"
+      ],
+      "answer": "else if",
+      "feedbackCorrect": "Benar! Di C, kondisi lanjutan ditulis `else if`.",
+      "feedbackWrong": "Jawaban yang benar: `else if`. `elif` adalah penulisan di Python, bukan C. `else` saja tidak boleh diberi kondisi.",
+      "hint": null,
+      "xp": null
+    }
+  ]
 }

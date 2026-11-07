@@ -4,9 +4,210 @@
   "slug": "kondisi-nilai-logika",
   "order": 1,
   "title": "Kondisi & Nilai Logika",
-  "description": "",
-  "keyConcepts": [],
+  "description": "Kenali struktur program C dan bagaimana kondisi bernilai benar (`1`) atau salah (`0`).",
+  "keyConcepts": [
+    "Struktur Program C",
+    "Benar = 1, Salah = 0",
+    "Operator Relasional"
+  ],
   "xpBonus": 20,
-  "materials": [],
-  "challenges": []
+  "materials": [
+    {
+      "id": "L1-M1",
+      "order": 1,
+      "title": "Struktur Program C",
+      "paragraphs": [
+        "Setiap program C dijalankan mulai dari fungsi `main()`. Baris `#include <stdio.h>` memuat pustaka input-output agar kita bisa memakai `printf` dan `scanf`.",
+        "`printf` menampilkan teks ke layar. Penanda `%d` diganti dengan nilai bilangan bulat, dan `\\n` berarti pindah baris. Setiap perintah diakhiri titik koma `;`."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "#include <stdio.h>\n\nint main() {\n    int nilai = 80;\n    printf(\"Nilai: %d\\n\", nilai);\n    return 0;\n}"
+      },
+      "realExample": null,
+      "note": "pada soal-soal berikutnya, kode yang ditampilkan kadang hanya isi dari `main()` saja agar ringkas."
+    },
+    {
+      "id": "L1-M2",
+      "order": 2,
+      "title": "Kondisi: Benar atau Salah",
+      "paragraphs": [
+        "Program sering harus mengambil keputusan berdasarkan **kondisi**, yaitu pernyataan yang hanya bisa benar atau salah.",
+        "Bahasa C tidak memakai kata True/False secara bawaan. Kondisi yang **benar** bernilai `1` dan yang **salah** bernilai `0`. Saat dipakai di `if`, semua nilai selain `0` dianggap benar.",
+        "Hasil perbandingan boleh disimpan di variabel `int`. Beri nama seperti pertanyaan, misalnya `boleh_ktp` atau `sudah_login`."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int umur = 17;\nint boleh_ktp = umur >= 17;  // 1 = benar\nint sudah_login = 0;         // 0 = salah\n\nprintf(\"%d\\n\", boleh_ktp);    // 1\nprintf(\"%d\\n\", sudah_login);  // 0\nprintf(\"%d\\n\", 5 > 3);        // 1\nprintf(\"%d\\n\", 2 > 7);        // 0"
+      },
+      "realExample": "“Jika hujan, maka bawa payung.” Kondisinya: apakah hujan? Jawabannya hanya ya (1) atau tidak (0).",
+      "note": "kalau ingin menulis `true` dan `false`, tambahkan `#include <stdbool.h>`. Nilainya tetap `1` dan `0`."
+    },
+    {
+      "id": "L1-M3",
+      "order": 3,
+      "title": "Operator Perbandingan",
+      "paragraphs": [
+        "Operator perbandingan membandingkan dua nilai dan menghasilkan `1` atau `0`. Contoh berikut memakai `umur = 17`.",
+        "`==` sama dengan (1), `!=` tidak sama dengan (0), `>` lebih besar (0), `<` lebih kecil (0), `>=` lebih besar atau sama dengan (1), `<=` lebih kecil atau sama dengan (1).",
+        "Baca ekspresi seperti pertanyaan: `umur >= 17` artinya “apakah umur lebih besar atau sama dengan 17?”.",
+        "Hati-hati: `=` **memberi nilai**, sedangkan `==` **membandingkan**. Menulis `if (umur = 17)` tidak error, tetapi mengubah umur menjadi 17 dan selalu dianggap benar."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int umur = 17;\n\nprintf(\"%d\\n\", umur == 17);  // 1\nprintf(\"%d\\n\", umur != 17);  // 0\nprintf(\"%d\\n\", umur > 17);   // 0\nprintf(\"%d\\n\", umur >= 17);  // 1"
+      },
+      "realExample": null,
+      "note": "di C, teks tidak bisa dibandingkan dengan `==`. Untuk membandingkan teks dipakai fungsi `strcmp`, yang akan kamu temui nanti."
+    }
+  ],
+  "challenges": [
+    {
+      "id": "L1-C1",
+      "order": 1,
+      "type": "multiple_choice",
+      "prompt": "Dalam bahasa C, kondisi yang benar menghasilkan nilai…",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "0"
+        },
+        {
+          "id": "C",
+          "text": "\"benar\""
+        },
+        {
+          "id": "D",
+          "text": "-1"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "C tidak memakai kata true/false secara bawaan. Kondisi benar bernilai `1` dan kondisi salah bernilai `0`.",
+      "feedbackWrong": "Di C, kondisi benar bernilai `1` dan kondisi salah bernilai `0`. Bukan teks \"benar\".",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L1-C2",
+      "order": 2,
+      "type": "fill_code",
+      "prompt": "Lengkapi agar hasilnya 1 (benar) jika nilai sama dengan 100.",
+      "code": {
+        "filename": "main.c",
+        "source": "int nilai = 100;\nprintf(\"%d\", nilai ___ 100);"
+      },
+      "options": [
+        "==",
+        "=",
+        "!=",
+        ">"
+      ],
+      "answer": "==",
+      "feedbackCorrect": "Tepat! `==` membandingkan dua nilai, jadi `100 == 100` menghasilkan `1`.",
+      "feedbackWrong": "Jawaban yang benar: `==`. `==` membandingkan dua nilai. `=` justru mengisi nilai ke variabel, bukan membandingkan.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L1-C3",
+      "order": 3,
+      "type": "multiple_choice",
+      "prompt": "Apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "int nilai = 75;\nprintf(\"%d\", nilai >= 75);"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "0"
+        },
+        {
+          "id": "C",
+          "text": "75"
+        },
+        {
+          "id": "D",
+          "text": "Error"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "Benar! 75 lebih besar **atau sama dengan** 75, jadi hasilnya `1`.",
+      "feedbackWrong": "Perhatikan nilai batas: `75 >= 75` bernilai benar karena ada “atau sama dengan”. Hasilnya `1`.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L1-C4",
+      "order": 4,
+      "type": "multiple_choice",
+      "prompt": "Apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "int umur = 16;\nprintf(\"%d\", umur > 17);"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "0"
+        },
+        {
+          "id": "C",
+          "text": "16"
+        },
+        {
+          "id": "D",
+          "text": "17"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Tepat! 16 tidak lebih besar dari 17, jadi kondisinya salah dan bernilai `0`.",
+      "feedbackWrong": "`umur > 17` bertanya “apakah 16 lebih besar dari 17?”. Jawabannya tidak, jadi hasilnya `0`.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L1-C5",
+      "order": 5,
+      "type": "multiple_choice",
+      "prompt": "Manakah yang BUKAN sebuah kondisi (tidak menghasilkan benar/salah)?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "5 > 3"
+        },
+        {
+          "id": "B",
+          "text": "nilai == 80"
+        },
+        {
+          "id": "C",
+          "text": "10 + 2"
+        },
+        {
+          "id": "D",
+          "text": "7 != 7"
+        }
+      ],
+      "answer": "C",
+      "feedbackCorrect": "Benar! `10 + 2` menghasilkan angka 12, bukan jawaban benar/salah dari sebuah perbandingan.",
+      "feedbackWrong": "Kondisi selalu memakai operator perbandingan atau logika. `10 + 2` hanyalah penjumlahan yang menghasilkan 12.",
+      "hint": null,
+      "xp": null
+    }
+  ]
 }

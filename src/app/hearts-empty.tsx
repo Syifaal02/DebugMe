@@ -29,10 +29,7 @@ export default function HeartsEmpty() {
       }
     >
       <View className="flex-1 items-center justify-center">
-        <View className="items-center">
-          <View className="absolute bottom-0 h-8 w-48 rounded-full bg-sky-tint" />
-          <Mascot size={200} />
-        </View>
+        <Mascot size={200} mood={refilled ? 'happy' : 'sad'} shadow />
         <View className="mt-6 flex-row items-center gap-2 rounded-full bg-danger-soft px-4 py-2">
           <Ionicons name={refilled ? 'heart' : 'heart-dislike'} size={22} color={colors.danger} />
           <Text className="font-body-bold text-lg text-danger">{refilled ? 'Heart sudah pulih!' : 'Heart habis'}</Text>

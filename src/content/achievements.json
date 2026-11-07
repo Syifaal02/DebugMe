@@ -1,3 +1,64 @@
 {
-  "achievements": []
+  "achievements": [
+    {
+      "id": "level-pertama",
+      "title": "Level Pertama",
+      "description": "Selesaikan level pertamamu.",
+      "icon": "trophy",
+      "condition": {
+        "type": "levels_completed",
+        "value": 1
+      }
+    },
+    {
+      "id": "dasar-logika",
+      "title": "Dasar Logika",
+      "description": "Pahami kondisi bernilai 1 (benar) & 0 (salah) di C.",
+      "icon": "code-slash",
+      "condition": {
+        "type": "level_completed",
+        "levelId": 1
+      }
+    },
+    {
+      "id": "tanpa-cela",
+      "title": "Tanpa Cela",
+      "description": "Selesaikan satu level tanpa jawaban salah.",
+      "icon": "sparkles",
+      "condition": {
+        "type": "perfect_level",
+        "value": 1
+      }
+    },
+    {
+      "id": "api-menyala",
+      "title": "Api Menyala",
+      "description": "Belajar 3 hari berturut-turut.",
+      "icon": "flame",
+      "condition": {
+        "type": "streak_days",
+        "value": 3
+      }
+    },
+    {
+      "id": "kolektor-xp",
+      "title": "Kolektor XP",
+      "description": "Kumpulkan 300 XP.",
+      "icon": "star",
+      "condition": {
+        "type": "total_xp",
+        "value": 300
+      }
+    },
+    {
+      "id": "master-percabangan",
+      "title": "Master Percabangan",
+      "description": "Selesaikan Final Challenge beasiswa.",
+      "icon": "ribbon",
+      "condition": {
+        "type": "level_completed",
+        "levelId": 7
+      }
+    }
+  ]
 }

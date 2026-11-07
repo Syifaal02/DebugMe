@@ -14,6 +14,7 @@ import {
   applyWrongAnswer,
   applyXp,
   checkAchievements,
+  extendStreak,
   resolveHearts,
   xpForChallenge,
 } from './gamificationRules';
@@ -43,6 +44,7 @@ function currentGamification(): Gamification {
     currentStreak: p.currentStreak,
     bestStreak: p.bestStreak,
     lastActiveDate: p.lastActiveDate,
+    streakDate: p.streakDate,
   };
 }
 
@@ -74,6 +76,7 @@ async function evaluateLocal(levelId: number, challengeId: string, answer: Answe
       currentStreak: g.currentStreak,
       bestStreak: g.bestStreak,
       lastActiveDate: g.lastActiveDate,
+      streakDate: g.streakDate,
     },
   };
 }
@@ -118,10 +121,18 @@ export const challengeService = {
     }
 
     progress.completeLevel(levelId, bonusXp);
-    if (firstTime) {
-      const g = applyXp(currentGamification(), bonusXp);
-      progress.setGamification(g);
-    }
+    // bonus XP hanya sekali, tetapi menyelesaikan pelajaran (termasuk mengulang) selalu memperpanjang streak
+    let g = currentGamification();
+    if (firstTime) g = applyXp(g, bonusXp);
+    g = extendStreak(g);
+    progress.setGamification({
+      totalXp: g.totalXp,
+      dailyXp: g.dailyXp,
+      currentStreak: g.currentStreak,
+      bestStreak: g.bestStreak,
+      lastActiveDate: g.lastActiveDate,
+      streakDate: g.streakDate,
+    });
     const s = useProgressStore.getState();
     const unlocked = checkAchievements(localAchievements, s.achievements, currentGamification(), s.levels);
     s.unlockAchievements(unlocked);

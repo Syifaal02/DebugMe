@@ -13,6 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Eyelids } from '@/components/ui/Mascot';
 import { SkyBackground } from '@/components/ui/SkyBackground';
 import { colors } from '@/constants/theme';
 import { useAuthStore } from '@/stores/authStore';
@@ -84,25 +85,33 @@ export default function Splash() {
   const fill = useSharedValue(0);
 
   useEffect(() => {
-    float.value = withRepeat(withTiming(1, { duration: 2000, easing: ease }), -1, true);
-    bob.value = withRepeat(withTiming(1, { duration: 1500, easing: ease }), -1, true);
+    float.set(withRepeat(withTiming(1, { duration: 2000, easing: ease }), -1, true));
+    bob.set(withRepeat(withTiming(1, { duration: 1500, easing: ease }), -1, true));
   }, [float, bob]);
 
   useEffect(() => {
-    if (ready && value >= 100) pulse.value = withRepeat(withTiming(1, { duration: 900, easing: ease }), -1, true);
+    if (ready && value >= 100)
+      pulse.set(withRepeat(withTiming(1, { duration: 900, easing: ease }), -1, true));
   }, [ready, value, pulse]);
 
   useEffect(() => {
-    fill.value = withTiming(value, { duration: 200 });
+    fill.set(withTiming(value, { duration: 200 }));
   }, [value, fill]);
 
   const poke = () => {
-    jump.value = withSequence(withTiming(-28 * s, { duration: 140 }), withSpring(0, { damping: 6, stiffness: 180 }));
-    wiggle.value = withSequence(
-      withTiming(-6, { duration: 70 }),
-      withTiming(6, { duration: 90 }),
-      withTiming(-3, { duration: 80 }),
-      withSpring(0),
+    jump.set(
+      withSequence(
+        withTiming(-28 * s, { duration: 140 }),
+        withSpring(0, { damping: 6, stiffness: 180 }),
+      ),
+    );
+    wiggle.set(
+      withSequence(
+        withTiming(-6, { duration: 70 }),
+        withTiming(6, { duration: 90 }),
+        withTiming(-3, { duration: 80 }),
+        withSpring(0),
+      ),
     );
     setBubble((b) => (b + 1) % BUBBLES.length);
   };
@@ -112,18 +121,18 @@ export default function Splash() {
   const pan = Gesture.Pan()
     .runOnJS(true)
     .onChange((e) => {
-      dragX.value = e.translationX * 0.35;
-      dragY.value = e.translationY * 0.35;
+      dragX.set(e.translationX * 0.35);
+      dragY.set(e.translationY * 0.35);
     })
     .onEnd(() => {
-      dragX.value = withSpring(0, { damping: 8 });
-      dragY.value = withSpring(0, { damping: 8 });
+      dragX.set(withSpring(0, { damping: 8 }));
+      dragY.set(withSpring(0, { damping: 8 }));
     });
   const mascotGesture = Gesture.Exclusive(pan, tap);
 
   const toggleCond = () => {
     setCond((c) => !(c ?? true)); // tampilan awal "true", jadi ketukan pertama → false
-    chipPop.value = withSequence(withTiming(1.2, { duration: 100 }), withSpring(1, { damping: 5 }));
+    chipPop.set(withSequence(withTiming(1.2, { duration: 100 }), withSpring(1, { damping: 5 })));
   };
 
   const mascotStyle = useAnimatedStyle(() => ({
@@ -134,8 +143,12 @@ export default function Splash() {
     ],
   }));
   const bobUp = useAnimatedStyle(() => ({ transform: [{ translateY: -4 * s * bob.value }] }));
-  const bobDown = useAnimatedStyle(() => ({ transform: [{ translateY: -4 * s * (1 - bob.value) }, { scale: chipPop.value }] }));
-  const ctaStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value * (1 + 0.025 * pulse.value) }] }));
+  const bobDown = useAnimatedStyle(() => ({
+    transform: [{ translateY: -4 * s * (1 - bob.value) }, { scale: chipPop.value }],
+  }));
+  const ctaStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: press.value * (1 + 0.025 * pulse.value) }],
+  }));
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value}%` }));
 
   // ---------- tata letak (semua dikali skala s) ----------
@@ -149,7 +162,14 @@ export default function Splash() {
       <GestureDetector gesture={mascotGesture}>
         <Animated.View
           style={[
-            { position: 'absolute', width: mascotSize, height: mascotSize, left: cx - 355 * s, top: top + 140 * sv, transformOrigin: '51% 44%' },
+            {
+              position: 'absolute',
+              width: mascotSize,
+              height: mascotSize,
+              left: cx - 355 * s,
+              top: top + 140 * sv,
+              transformOrigin: '51% 44%',
+            },
             mascotStyle,
           ]}
         >
@@ -159,15 +179,36 @@ export default function Splash() {
             accessibilityLabel="Maskot DebugMe, ketuk untuk menyapa"
             style={{ width: '100%', height: '100%' }}
           />
+          {/* gambar 'contain' (363×512) berada di tengah kotak persegi → kelopak mata mengikuti area gambar */}
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: (mascotSize - mascotSize * (363 / 512)) / 2,
+            }}
+          >
+            <Eyelids width={mascotSize * (363 / 512)} height={mascotSize} />
+          </View>
         </Animated.View>
       </GestureDetector>
       <SkyBackground solid={false} />
 
       {/* Judul — lebih lebar dari layar supaya "DebugMe" tidak terpotong */}
-      <View pointerEvents="none" className="absolute items-center" style={{ left: -40, right: -40, top: top + 20 * sv }}>
+      <View
+        pointerEvents="none"
+        className="absolute items-center"
+        style={{ left: -40, right: -40, top: top + 20 * sv }}
+      >
         <Text
           className="font-display text-white"
-          style={{ fontSize: fs(96), lineHeight: fs(110), textShadowColor: colors.sky, textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 24 }}
+          style={{
+            fontSize: fs(96),
+            lineHeight: fs(110),
+            textShadowColor: colors.sky,
+            textShadowOffset: { width: 0, height: 4 },
+            textShadowRadius: 24,
+          }}
         >
           Debug<Text className="text-sun">Me</Text>
         </Text>
@@ -190,19 +231,35 @@ export default function Splash() {
           elevation: 3,
         }}
       >
-        <Text className="text-center font-heading text-sky-ink" style={{ fontSize: fs(15), lineHeight: fs(17) }}>
+        <Text
+          className="text-center font-heading text-sky-ink"
+          style={{ fontSize: fs(15), lineHeight: fs(17) }}
+        >
           {BUBBLES[bubble]}
         </Text>
         <View
           className="absolute left-0 h-0 w-0"
-          style={{ bottom: -12 * s, borderTopWidth: 12 * s, borderTopColor: 'rgba(255,255,255,0.4)', borderRightWidth: 16 * s, borderRightColor: 'transparent' }}
+          style={{
+            bottom: -12 * s,
+            borderTopWidth: 12 * s,
+            borderTopColor: 'rgba(255,255,255,0.4)',
+            borderRightWidth: 16 * s,
+            borderRightColor: 'transparent',
+          }}
         />
       </Pressable>
 
       {/* Chip kode — isinya mengikuti nilai chip true/false */}
-      <View pointerEvents="none" className="absolute" style={{ bottom: bottom + 190 * sv, left: cx + 18 * s }}>
+      <View
+        pointerEvents="none"
+        className="absolute"
+        style={{ bottom: bottom + 190 * sv, left: cx + 18 * s }}
+      >
         <Animated.View style={bobUp}>
-          <View className="flex-row items-center rounded-xl bg-white/90" style={{ gap: 6 * s, paddingHorizontal: 12 * s, paddingVertical: 4 * s }}>
+          <View
+            className="flex-row items-center rounded-xl bg-white/90"
+            style={{ gap: 6 * s, paddingHorizontal: 12 * s, paddingVertical: 4 * s }}
+          >
             <View className="rounded-full bg-[#E29100]" style={{ width: 8 * s, height: 8 * s }} />
             <Text className="font-mono text-night-soft" style={{ fontSize: fs(13) }}>
               {codeLabel}
@@ -221,8 +278,14 @@ export default function Splash() {
             className={`flex-row items-center rounded-full ${cond === false ? 'bg-danger-soft/90' : 'bg-lavender/70'}`}
             style={{ gap: 6 * s, paddingHorizontal: 12 * s, paddingVertical: 6 * s }}
           >
-            <View className={`rounded-full ${cond === false ? 'bg-danger' : 'bg-leaf'}`} style={{ width: 8 * s, height: 8 * s }} />
-            <Text className={`font-mono-bold ${cond === false ? 'text-danger' : 'text-leaf-dark'}`} style={{ fontSize: fs(13) }}>
+            <View
+              className={`rounded-full ${cond === false ? 'bg-danger' : 'bg-leaf'}`}
+              style={{ width: 8 * s, height: 8 * s }}
+            />
+            <Text
+              className={`font-mono-bold ${cond === false ? 'text-danger' : 'text-leaf-dark'}`}
+              style={{ fontSize: fs(13) }}
+            >
               {cond === false ? 'false' : 'true'}
             </Text>
           </Pressable>
@@ -230,17 +293,31 @@ export default function Splash() {
       </View>
 
       {/* CTA + indikator loading */}
-      <View className="absolute items-center self-center" style={{ bottom: bottom + 36 * sv, width: Math.min(width - 40, 420), gap: 16 * sv }}>
+      <View
+        className="absolute items-center self-center"
+        style={{ bottom: bottom + 36 * sv, width: Math.min(width - 40, 420), gap: 16 * sv }}
+      >
         <Animated.View style={[{ width: '100%' }, ctaStyle]}>
           <Pressable
             onPress={start}
-            onPressIn={() => (press.value = withSpring(0.95))}
-            onPressOut={() => (press.value = withSpring(1))}
+            onPressIn={() => press.set(withSpring(0.95))}
+            onPressOut={() => press.set(withSpring(1))}
             disabled={!ready}
             className={`w-full flex-row items-center justify-center rounded-2xl px-6 ${ready ? 'bg-sun' : 'bg-sun/60'}`}
-            style={{ height: Math.max(52, 56 * s), gap: 12, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 15, shadowOffset: { width: 0, height: 10 }, elevation: 5 }}
+            style={{
+              height: Math.max(52, 56 * s),
+              gap: 12,
+              shadowColor: '#000',
+              shadowOpacity: 0.1,
+              shadowRadius: 15,
+              shadowOffset: { width: 0, height: 10 },
+              elevation: 5,
+            }}
           >
-            <Text className="font-heading tracking-wide text-sky-ink" style={{ fontSize: Math.max(18, fs(20)) }}>
+            <Text
+              className="font-heading tracking-wide text-sky-ink"
+              style={{ fontSize: Math.max(18, fs(20)) }}
+            >
               Ketuk untuk Memulai
             </Text>
             <Ionicons name="arrow-forward" size={Math.max(18, fs(18))} color={colors.skyInk} />
@@ -254,7 +331,12 @@ export default function Splash() {
           accessibilityValue={{ min: 0, max: 100, now: value }}
         >
           <View className="h-1.5 overflow-hidden rounded-full bg-lavender">
-            <Animated.View style={[{ height: '100%', borderRadius: 999, backgroundColor: colors.sun }, fillStyle]} />
+            <Animated.View
+              style={[
+                { height: '100%', borderRadius: 999, backgroundColor: colors.sun },
+                fillStyle,
+              ]}
+            />
           </View>
           <View className="flex-row items-center justify-between px-0.5">
             <View className="flex-row items-center gap-1">

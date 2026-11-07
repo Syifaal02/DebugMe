@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LevelNode, NODE_CENTER_Y, NODE_ROW_HEIGHT, OFFSETS } from '@/components/learning/LevelNode';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { DAILY_XP_TARGET } from '@/constants/gamification';
 import { colors } from '@/constants/theme';
@@ -48,7 +49,7 @@ export default function Home() {
               </View>
             </Card>
 
-            <Pressable onPress={() => router.push('/(tabs)/progress')} className="mt-4">
+            <PressableScale onPress={() => router.push('/(tabs)/progress')} className="mt-4" hoverScale={1.02} pressScale={0.97}>
               <Card className="flex-row items-center gap-4 py-3.5">
                 <Ionicons name="flag" size={22} color={colors.primary} />
                 <View className="flex-1">
@@ -62,7 +63,7 @@ export default function Home() {
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.inkSoft} />
               </Card>
-            </Pressable>
+            </PressableScale>
 
             <LearningPath nodes={nodes} />
           </>

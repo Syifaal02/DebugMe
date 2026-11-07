@@ -21,6 +21,7 @@ export const initialGamification = (): Gamification => ({
   currentStreak: 0,
   bestStreak: 0,
   lastActiveDate: null,
+  streakDate: null,
   dailyXp: 0,
 });
 
@@ -47,23 +48,41 @@ export function applyWrongAnswer(g: Gamification, now = Date.now()): Gamificatio
   return { ...g, hearts: next, heartLostAt: next === 0 ? new Date(now).toISOString() : g.heartLostAt };
 }
 
-/** Tambah XP + update streak & XP harian. */
+/** Tambah XP + XP harian (reset tiap hari baru). Streak TIDAK berubah di sini — lihat extendStreak. */
 export function applyXp(g: Gamification, xp: number, now = new Date()): Gamification {
   const today = todayKey(now);
-  let { currentStreak, dailyXp } = g;
-  if (g.lastActiveDate !== today) {
-    dailyXp = 0;
-    const gap = g.lastActiveDate ? daysBetween(g.lastActiveDate, today) : Infinity;
-    currentStreak = gap === 1 ? currentStreak + 1 : 1;
-  }
-  return {
-    ...g,
-    totalXp: g.totalXp + xp,
-    dailyXp: dailyXp + xp,
-    currentStreak,
-    bestStreak: Math.max(g.bestStreak, currentStreak),
-    lastActiveDate: today,
-  };
+  const dailyXp = g.lastActiveDate === today ? g.dailyXp : 0;
+  return { ...g, totalXp: g.totalXp + xp, dailyXp: dailyXp + xp, lastActiveDate: today };
+}
+
+/**
+ * Streak ala Duolingo — dipanggil setiap kali sebuah pelajaran (level) selesai, termasuk mengulang level.
+ * - Sudah diperpanjang hari ini → tidak berubah (maksimal +1 per hari).
+ * - Terakhir diperpanjang kemarin → +1.
+ * - Lebih lama dari kemarin (ada hari yang terlewat) atau belum pernah → mulai lagi dari 1.
+ */
+export function extendStreak(g: Gamification, now = new Date()): Gamification {
+  const today = todayKey(now);
+  const last = g.streakDate;
+  if (last === today) return g;
+  const currentStreak = last && daysBetween(last, today) === 1 ? effectiveStreak(g, now) + 1 : 1;
+  return { ...g, currentStreak, bestStreak: Math.max(g.bestStreak, currentStreak), streakDate: today };
+}
+
+/**
+ * Streak yang ditampilkan: masih berlaku jika terakhir diperpanjang hari ini atau kemarin.
+ * Melewatkan satu hari penuh → 0 (putus), walau angka lama masih tersimpan.
+ * Data lama tanpa streakDate memakai lastActiveDate.
+ */
+export function effectiveStreak(g: Pick<Gamification, 'currentStreak' | 'streakDate' | 'lastActiveDate'>, now = new Date()): number {
+  const last = g.streakDate === undefined ? g.lastActiveDate : g.streakDate;
+  if (!last || g.currentStreak <= 0) return 0;
+  return daysBetween(last, todayKey(now)) <= 1 ? g.currentStreak : 0;
+}
+
+/** Streak hari ini sudah aman (sudah menyelesaikan pelajaran hari ini)? Belum → api abu-abu. */
+export function streakDoneToday(g: Pick<Gamification, 'streakDate'>, now = new Date()): boolean {
+  return g.streakDate === todayKey(now);
 }
 
 export function xpForChallenge(xp: number | null | undefined): number {
@@ -99,7 +118,7 @@ export function checkAchievements(
         case 'total_xp':
           return g.totalXp >= c.value;
         case 'streak_days':
-          return g.currentStreak >= c.value;
+          return effectiveStreak(g) >= c.value;
         case 'perfect_level':
           return done.filter((p) => p.wrongCount === 0).length >= c.value;
         default:

@@ -39,9 +39,11 @@ Deno.serve(async (req) => {
   const { data: g } = await admin.from('gamifikasi_pengguna').select('*').eq('id_pengguna', user.id).single();
   let gam = g!;
   if (correct) {
-    const next = applyXp(gam, xp);
-    gam = { ...gam, ...next };
-    await admin.from('gamifikasi_pengguna').update(next).eq('id_pengguna', user.id);
+    gam = applyXp(gam, xp);
+    await admin
+      .from('gamifikasi_pengguna')
+      .update({ total_xp: gam.total_xp, xp_hari_ini: gam.xp_hari_ini, tanggal_aktif_terakhir: gam.tanggal_aktif_terakhir })
+      .eq('id_pengguna', user.id);
   } else {
     hearts = Math.max(0, hearts - 1);
     if (hearts === 0) lostAt = new Date().toISOString();

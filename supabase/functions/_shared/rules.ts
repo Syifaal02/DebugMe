@@ -26,24 +26,30 @@ export interface GamRow {
   streak_saat_ini: number;
   rekor_streak_terbaik: number;
   tanggal_aktif_terakhir: string | null;
+  tanggal_streak_terakhir: string | null;
 }
 
+/** Tambah XP + XP harian. Streak TIDAK berubah di sini (lihat extendStreak). */
 export function applyXp(g: GamRow, xp: number): GamRow {
   const today = todayKey();
-  let streak = g.streak_saat_ini;
-  let daily = g.xp_hari_ini;
-  if (g.tanggal_aktif_terakhir !== today) {
-    daily = 0;
-    const gap = g.tanggal_aktif_terakhir ? daysBetween(g.tanggal_aktif_terakhir, today) : Infinity;
-    streak = gap === 1 ? streak + 1 : 1;
-  }
-  return {
-    total_xp: g.total_xp + xp,
-    xp_hari_ini: daily + xp,
-    streak_saat_ini: streak,
-    rekor_streak_terbaik: Math.max(g.rekor_streak_terbaik, streak),
-    tanggal_aktif_terakhir: today,
-  };
+  const daily = g.tanggal_aktif_terakhir === today ? g.xp_hari_ini : 0;
+  return { ...g, total_xp: g.total_xp + xp, xp_hari_ini: daily + xp, tanggal_aktif_terakhir: today };
+}
+
+/** Streak masih berlaku jika terakhir diperpanjang hari ini atau kemarin. */
+export function effectiveStreak(g: GamRow): number {
+  const last = g.tanggal_streak_terakhir;
+  if (!last || g.streak_saat_ini <= 0) return 0;
+  return daysBetween(last, todayKey()) <= 1 ? g.streak_saat_ini : 0;
+}
+
+/** Streak ala Duolingo: +1 sekali per hari saat pelajaran selesai, kembali ke 1 jika ada hari terlewat. */
+export function extendStreak(g: GamRow): GamRow {
+  const today = todayKey();
+  const last = g.tanggal_streak_terakhir;
+  if (last === today) return g;
+  const streak = last && daysBetween(last, today) === 1 ? effectiveStreak(g) + 1 : 1;
+  return { ...g, streak_saat_ini: streak, rekor_streak_terbaik: Math.max(g.rekor_streak_terbaik, streak), tanggal_streak_terakhir: today };
 }
 
 export const toTotals = (g: GamRow) => ({
@@ -52,4 +58,5 @@ export const toTotals = (g: GamRow) => ({
   currentStreak: g.streak_saat_ini,
   bestStreak: g.rekor_streak_terbaik,
   lastActiveDate: g.tanggal_aktif_terakhir,
+  streakDate: g.tanggal_streak_terakhir,
 });

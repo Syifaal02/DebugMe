@@ -52,7 +52,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "validate:content": "node scripts/validate-content.js",
-    "seed:content": "node scripts/seed-content.js"
+    "seed:content": "node scripts/seed-content.js",
+    "seed:sql": "node scripts/build-seed-sql.js"
   },
   "private": true
 }

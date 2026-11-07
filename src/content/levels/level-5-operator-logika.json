@@ -4,9 +4,215 @@
   "slug": "operator-logika",
   "order": 5,
   "title": "Operator Logika",
-  "description": "",
-  "keyConcepts": [],
+  "description": "Gabungkan beberapa syarat dengan `&&`, `||`, dan `!`.",
+  "keyConcepts": [
+    "&& (DAN)",
+    "|| (ATAU)",
+    "! (BUKAN)",
+    "Tabel kebenaran"
+  ],
   "xpBonus": 20,
-  "materials": [],
-  "challenges": []
+  "materials": [
+    {
+      "id": "L5-M1",
+      "order": 1,
+      "title": "DAN, ATAU, BUKAN",
+      "paragraphs": [
+        "Sering kali satu syarat tidak cukup. Operator logika menggabungkan beberapa kondisi menjadi satu.",
+        "`&&` (DAN): semua syarat harus benar. `||` (ATAU): salah satu syarat sudah cukup. `!` (BUKAN): membalik hasil, `1` jadi `0` dan sebaliknya.",
+        "Tabel kebenaran: `1 && 1` = 1, `1 && 0` = 0, `0 && 0` = 0. `1 || 0` = 1, `0 || 0` = 0. `!1` = 0, `!0` = 1."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "printf(\"%d\\n\", 1 && 1);  // 1\nprintf(\"%d\\n\", 1 && 0);  // 0\nprintf(\"%d\\n\", 1 || 0);  // 1\nprintf(\"%d\\n\", 0 || 0);  // 0\nprintf(\"%d\\n\", !1);      // 0\nprintf(\"%d\\n\", !0);      // 1"
+      },
+      "realExample": "Membuat SIM: kamu harus berumur minimal 17 **dan** punya KTP. Tiket murah: kamu pelajar **atau** lansia.",
+      "note": "cara mengingat: `&&` hanya bernilai 1 jika semuanya 1 (ketat). `||` hanya bernilai 0 jika semuanya 0 (longgar)."
+    },
+    {
+      "id": "L5-M2",
+      "order": 2,
+      "title": "Memakai Operator Logika",
+      "paragraphs": [
+        "Setiap sisi operator logika harus berupa kondisi lengkap.",
+        "**Jebakan C:** `0 <= nilai <= 100` tidak error, tetapi salah! C mengerjakannya sebagai `(0 <= nilai) <= 100`, yang selalu bernilai 1. Rentang harus ditulis dengan `&&`.",
+        "**Jebakan lain:** `hari == 6 || 7` selalu benar, karena `7` sendirian dianggap benar. Tulis lengkap: `hari == 6 || hari == 7`."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int umur = 20;\nint punya_ktp = 1;\nif (umur >= 17 && punya_ktp) {\n    printf(\"Boleh daftar SIM\\n\");\n}\n\nint usia = 65;\nif (usia < 18 || usia >= 60) {\n    printf(\"Dapat tiket diskon\\n\");\n}\n\nint sudah_bayar = 0;\nif (!sudah_bayar) {\n    printf(\"Silakan bayar\\n\");\n}\n\nint nilai = 85;\nif (nilai >= 0 && nilai <= 100) {\n    printf(\"Nilai valid\\n\");\n}"
+      },
+      "realExample": null,
+      "note": "rentang nilai butuh `&&`. Kalau memakai `||`, angka berapa pun akan lolos."
+    },
+    {
+      "id": "L5-M3",
+      "order": 3,
+      "title": "Kabisat, Prioritas & De Morgan",
+      "paragraphs": [
+        "Tahun kabisat: habis dibagi 4 tetapi tidak habis dibagi 100, **atau** habis dibagi 400. Tahun 1900 bukan kabisat, sedangkan 2000 kabisat.",
+        "Prioritas operator: `!` lebih dulu, lalu `&&`, terakhir `||`. Gunakan kurung agar maksud jelas.",
+        "**Short-circuit:** pada `&&`, jika sisi kiri sudah 0, sisi kanan tidak dihitung. Ini bisa mencegah pembagian dengan nol.",
+        "**Hukum De Morgan:** `!(A && B)` sama dengan `!A || !B`. Ganti `&&` dengan `||` (atau sebaliknya), lalu balik setiap kondisi."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int tahun = 2024;\nif ((tahun % 4 == 0 && tahun % 100 != 0)\n        || tahun % 400 == 0) {\n    printf(\"%d kabisat\\n\", tahun);\n} else {\n    printf(\"%d bukan kabisat\\n\", tahun);\n}\n\nint a = 10, b = 0;\nif (b != 0 && a / b > 2) {   // aman\n    printf(\"Rasio besar\\n\");\n}"
+      },
+      "realExample": null,
+      "note": "`!(a > 5 && b < 3)` setara dengan `a <= 5 || b >= 3`."
+    }
+  ],
+  "challenges": [
+    {
+      "id": "L5-C1",
+      "order": 1,
+      "type": "multiple_choice",
+      "prompt": "Apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "printf(\"%d\", 1 && 0);"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "0"
+        },
+        {
+          "id": "C",
+          "text": "Error"
+        },
+        {
+          "id": "D",
+          "text": "10"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Benar! `&&` hanya bernilai 1 jika kedua sisi bernilai 1.",
+      "feedbackWrong": "`&&` (DAN) butuh semua syarat benar. Karena salah satu sisi 0, hasilnya 0.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L5-C2",
+      "order": 2,
+      "type": "multiple_choice",
+      "prompt": "Apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "printf(\"%d\", !(1 || 0));"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "0"
+        },
+        {
+          "id": "C",
+          "text": "Error"
+        },
+        {
+          "id": "D",
+          "text": "-1"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Tepat! `1 || 0` bernilai 1, lalu dibalik oleh `!` menjadi 0.",
+      "feedbackWrong": "Kerjakan yang di dalam kurung dulu: `1 || 0` = 1. Lalu `!1` = 0.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L5-C3",
+      "order": 3,
+      "type": "fill_code",
+      "prompt": "Lengkapi agar program mengecek nilai berada di rentang 0 sampai 100.",
+      "code": {
+        "filename": "main.c",
+        "source": "int nilai = 85;\nif (nilai >= 0 ___ nilai <= 100) {\n    printf(\"Nilai valid\");\n}"
+      },
+      "options": [
+        "&&",
+        "||",
+        "!",
+        "=="
+      ],
+      "answer": "&&",
+      "feedbackCorrect": "Mantap! Rentang butuh kedua syarat benar sekaligus, jadi pakai `&&`.",
+      "feedbackWrong": "Jawaban yang benar: `&&`. Dengan `||`, angka berapa pun lolos karena salah satu syarat pasti benar.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L5-C4",
+      "order": 4,
+      "type": "multiple_choice",
+      "prompt": "Bentuk yang setara dengan `!(a > 5 && b < 3)` adalah…",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "a <= 5 && b >= 3"
+        },
+        {
+          "id": "B",
+          "text": "a <= 5 || b >= 3"
+        },
+        {
+          "id": "C",
+          "text": "a < 5 || b > 3"
+        },
+        {
+          "id": "D",
+          "text": "a > 5 || b < 3"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Benar! De Morgan: `&&` menjadi `||`, lalu setiap kondisi dibalik.",
+      "feedbackWrong": "Hukum De Morgan: ganti `&&` dengan `||`, lalu balik tiap kondisi. `a > 5` menjadi `a <= 5`, dan `b < 3` menjadi `b >= 3`.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L5-C5",
+      "order": 5,
+      "type": "multiple_choice",
+      "prompt": "Jika hari = 2, apakah “Libur!” tercetak?",
+      "code": {
+        "filename": "main.c",
+        "source": "if (hari == 6 || 7) {\n    printf(\"Libur!\");\n}"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Ya, karena 7 selalu dianggap benar"
+        },
+        {
+          "id": "B",
+          "text": "Tidak, karena hari bukan 6"
+        },
+        {
+          "id": "C",
+          "text": "Error saat dijalankan"
+        },
+        {
+          "id": "D",
+          "text": "Hanya jika hari 7"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "Tepat! `7` sendirian bukan perbandingan. Nilai selain 0 dianggap benar, jadi kondisi selalu benar.",
+      "feedbackWrong": "C membaca kode ini sebagai `(hari == 6) || 7`. Karena `7` selalu dianggap benar, “Libur!” selalu tercetak. Tulis lengkap: `hari == 6 || hari == 7`.",
+      "hint": null,
+      "xp": null
+    }
+  ]
 }

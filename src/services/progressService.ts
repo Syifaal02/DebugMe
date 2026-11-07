@@ -43,6 +43,7 @@ export const progressService = {
       currentStreak: g?.streak_saat_ini ?? 0,
       bestStreak: g?.rekor_streak_terbaik ?? 0,
       lastActiveDate: g?.tanggal_aktif_terakhir ?? null,
+      streakDate: g?.tanggal_streak_terakhir ?? null,
       levels,
       achievements: (ach ?? [])
         .map((a) => (a.lencana_pencapaian as unknown as { kode_lencana: string } | null)?.kode_lencana)

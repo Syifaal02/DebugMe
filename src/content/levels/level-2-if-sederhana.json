@@ -4,9 +4,216 @@
   "slug": "if-sederhana",
   "order": 2,
   "title": "IF Sederhana",
-  "description": "",
-  "keyConcepts": [],
+  "description": "Jalankan kode hanya jika syarat terpenuhi dengan `if`.",
+  "keyConcepts": [
+    "Struktur if",
+    "Kurung kurawal { }",
+    "Nilai awal (default)"
+  ],
   "xpBonus": 20,
-  "materials": [],
-  "challenges": []
+  "materials": [
+    {
+      "id": "L2-M1",
+      "order": 1,
+      "title": "Struktur if",
+      "paragraphs": [
+        "Struktur `if` menjalankan sebuah blok kode **hanya jika** kondisinya benar. Jika salah, blok itu dilewati dan program lanjut ke baris berikutnya.",
+        "Kondisi wajib ditulis di dalam kurung `( )`, dan isi blok diapit kurung kurawal `{ }`.",
+        "Alurnya: (1) kondisi dievaluasi menjadi `1` atau `0`, (2) jika `1`, seluruh isi blok dijalankan, (3) jika `0`, blok dilewati, (4) program lanjut ke baris setelah `}`."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int nilai = 80;\n\nif (nilai >= 75) {\n    printf(\"Selamat, kamu lulus!\\n\");\n}\nprintf(\"Program selesai\\n\");"
+      },
+      "realExample": "Satpam sekolah: “Jika kamu memakai seragam, silakan masuk.” Kalau tidak memakai seragam, kamu tidak masuk, tetapi hari tetap berjalan.",
+      "note": "baris `printf(\"Program selesai\")` berada di luar `{ }`, jadi selalu dijalankan apa pun nilainya. Coba telusuri: nilai 80 dan 75 mencetak dua baris, nilai 60 hanya mencetak “Program selesai”."
+    },
+    {
+      "id": "L2-M2",
+      "order": 2,
+      "title": "Nilai Awal & If Berurutan",
+      "paragraphs": [
+        "Pola yang sangat sering dipakai: tetapkan **nilai awal** dulu, lalu ubah hanya jika syarat terpenuhi. Dengan begitu variabel selalu punya nilai.",
+        "Jika ada beberapa `if` yang ditulis berurutan, masing-masing dicek sendiri-sendiri. Keduanya bisa sama-sama dijalankan."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int total = 150000;\nint diskon = 0;          // nilai awal\n\nif (total >= 100000) {\n    diskon = 10000;\n}\nprintf(\"Bayar: %d\\n\", total - diskon);\n\nint poin = 120;\nint bonus = 0;\nif (poin >= 50) {\n    bonus = bonus + 5;\n}\nif (poin >= 100) {\n    bonus = bonus + 10;\n}\nprintf(\"Bonus: %d\\n\", bonus);  // 15"
+      },
+      "realExample": null,
+      "note": "beberapa `if` terpisah bersifat **independen**: bisa lebih dari satu yang jalan. Di level Else If kamu akan belajar rantai yang hanya menjalankan satu blok."
+    },
+    {
+      "id": "L2-M3",
+      "order": 3,
+      "title": "Jebakan if di Bahasa C",
+      "paragraphs": [
+        "**Titik koma setelah kondisi.** `if (nilai >= 75);` membuat if berakhir di titik koma itu. Blok `{ }` di bawahnya menjadi blok biasa yang **selalu** dijalankan.",
+        "**Lupa kurung kurawal.** Tanpa `{ }`, hanya satu perintah pertama yang termasuk if. Perintah kedua selalu dijalankan walau kondisinya salah.",
+        "**Memakai `=` di kondisi.** `if (nilai = 75)` mengisi nilai dengan 75, bukan membandingkan, sehingga selalu dianggap benar."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int nilai = 60;\n\nif (nilai >= 75);        // BUG: titik koma!\n{\n    printf(\"Lulus\\n\");  // tetap tercetak\n}\n\nif (nilai >= 75)\n    printf(\"Hebat\\n\");   // ikut if\n    printf(\"Lulus\\n\");   // BUG: selalu jalan"
+      },
+      "realExample": null,
+      "note": "biasakan selalu menulis `{ }` walau isi blok hanya satu baris. Kode jadi lebih aman saat ditambah baris baru."
+    }
+  ],
+  "challenges": [
+    {
+      "id": "L2-C1",
+      "order": 1,
+      "type": "multiple_choice",
+      "prompt": "Apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "int suhu = 35;\nif (suhu > 30) {\n    printf(\"Panas\\n\");\n}\nprintf(\"Selesai\\n\");"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Panas"
+        },
+        {
+          "id": "B",
+          "text": "Selesai"
+        },
+        {
+          "id": "C",
+          "text": "Panas lalu Selesai"
+        },
+        {
+          "id": "D",
+          "text": "Tidak ada output"
+        }
+      ],
+      "answer": "C",
+      "feedbackCorrect": "Benar! 35 > 30 bernilai benar, jadi “Panas” tercetak, lalu “Selesai” yang berada di luar blok juga tercetak.",
+      "feedbackWrong": "Kondisi `35 > 30` benar, jadi isi if dijalankan. Baris “Selesai” ada di luar `{ }`, jadi selalu tercetak. Hasilnya: Panas lalu Selesai.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L2-C2",
+      "order": 2,
+      "type": "multiple_choice",
+      "prompt": "Jika suhu = 25 pada kode yang sama, apa outputnya?",
+      "code": {
+        "filename": "main.c",
+        "source": "int suhu = 25;\nif (suhu > 30) {\n    printf(\"Panas\\n\");\n}\nprintf(\"Selesai\\n\");"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Panas"
+        },
+        {
+          "id": "B",
+          "text": "Selesai"
+        },
+        {
+          "id": "C",
+          "text": "Panas lalu Selesai"
+        },
+        {
+          "id": "D",
+          "text": "Tidak ada output"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Tepat! 25 > 30 salah, jadi blok if dilewati. Hanya “Selesai” yang tercetak.",
+      "feedbackWrong": "`25 > 30` bernilai `0`, jadi isi if dilewati. Baris di luar blok tetap jalan, sehingga hanya “Selesai” yang tercetak.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L2-C3",
+      "order": 3,
+      "type": "fill_code",
+      "prompt": "Lengkapi agar “Pembelian berhasil” muncul jika saldo cukup untuk membayar.",
+      "code": {
+        "filename": "main.c",
+        "source": "int saldo = 50000;\nint harga = 35000;\nif (saldo ___ harga) {\n    printf(\"Pembelian berhasil\");\n}"
+      },
+      "options": [
+        ">=",
+        "<=",
+        "==",
+        "!="
+      ],
+      "answer": ">=",
+      "feedbackCorrect": "Benar! Saldo cukup jika lebih besar **atau sama dengan** harga.",
+      "feedbackWrong": "Jawaban yang benar: `>=`. Pembelian berhasil jika saldo lebih besar atau sama dengan harga. Saldo yang pas juga cukup!",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L2-C4",
+      "order": 4,
+      "type": "multiple_choice",
+      "prompt": "Jika nilai = 60, apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "if (nilai >= 75); {\n    printf(\"Lulus\");\n}"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Lulus"
+        },
+        {
+          "id": "B",
+          "text": "Tidak ada output"
+        },
+        {
+          "id": "C",
+          "text": "Error"
+        },
+        {
+          "id": "D",
+          "text": "60"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "Tepat, ini jebakan klasik C! Titik koma mengakhiri if, sehingga blok `{ }` selalu dijalankan.",
+      "feedbackWrong": "Perhatikan titik koma setelah `)`. If berakhir di situ, dan blok `{ printf(\"Lulus\"); }` menjadi blok biasa yang selalu jalan. Jadi “Lulus” tetap tercetak.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L2-C5",
+      "order": 5,
+      "type": "arrange_code",
+      "prompt": "Susun kode agar mencetak “Bonus!” jika poin minimal 100.",
+      "fragments": [
+        {
+          "id": "f3",
+          "text": "printf(\"Bonus!\");"
+        },
+        {
+          "id": "f1",
+          "text": "int poin = 120;"
+        },
+        {
+          "id": "f4",
+          "text": "}"
+        },
+        {
+          "id": "f2",
+          "text": "if (poin >= 100) {"
+        }
+      ],
+      "answer": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "feedbackCorrect": "Mantap! Deklarasi variabel dulu, lalu if dengan kondisi, isi blok, dan kurung kurawal penutup.",
+      "feedbackWrong": "Urutannya: deklarasi `int poin`, lalu `if (poin >= 100) {`, isi blok `printf`, terakhir `}` untuk menutup blok.",
+      "hint": null,
+      "xp": null
+    }
+  ]
 }

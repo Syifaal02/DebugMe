@@ -10,6 +10,7 @@ import { useHeartTimer } from '@/hooks/useHeartTimer';
 import { useLearningPath } from '@/hooks/useLearningPath';
 import { formatCountdown } from '@/lib/date';
 import { contentService } from '@/services/contentService';
+import { effectiveStreak } from '@/services/gamificationRules';
 import { progressService } from '@/services/progressService';
 import { useAuthStore } from '@/stores/authStore';
 import { useProgressStore } from '@/stores/progressStore';
@@ -18,7 +19,9 @@ import type { AchievementDef } from '@/types/content';
 /** Profil Saya: total XP, heart, streak, level selesai, rekor, pencapaian. (PIC: Front End 2) */
 export default function Profile() {
   const { user, signOut } = useAuthStore();
-  const { totalXp, currentStreak, bestStreak, achievements } = useProgressStore();
+  const progress = useProgressStore();
+  const { totalXp, bestStreak, achievements } = progress;
+  const currentStreak = effectiveStreak(progress);
   const { hearts, remaining } = useHeartTimer();
   const { nodes, completedCount } = useLearningPath();
   const [defs, setDefs] = useState<AchievementDef[]>([]);

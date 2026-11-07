@@ -21,7 +21,7 @@ export function ArrangeCode({ challenge, value, onChange, disabled }: Props) {
     <View>
       <View className="min-h-[150px] gap-2 bg-code-bg p-4">
         {value.length === 0 ? (
-          <Text className="font-mono text-sm italic text-code-comment">// ketuk potongan kode di bawah</Text>
+          <Text className="font-mono text-sm italic text-code-comment">{'// ketuk potongan kode di bawah'}</Text>
         ) : null}
         {value.map((id, i) => (
           <Pressable key={id} disabled={disabled} onPress={() => onChange(value.filter((v) => v !== id))} className="flex-row">

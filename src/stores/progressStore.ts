@@ -16,6 +16,8 @@ interface ProgressState {
   currentStreak: number;
   bestStreak: number;
   lastActiveDate: string | null;
+  /** Hari terakhir streak diperpanjang (lihat extendStreak). */
+  streakDate: string | null;
   levels: Record<number, LevelProgress>;
   achievements: string[];
   /** Statistik sesi belajar yang sedang berjalan (untuk layar Pelajaran Selesai). */
@@ -24,7 +26,9 @@ interface ProgressState {
   startSession: (levelId: number) => void;
   recordAnswer: (levelId: number, challengeId: string, correct: boolean, xp: number) => void;
   completeLevel: (levelId: number, bonusXp: number) => void;
-  setGamification: (g: Partial<Pick<ProgressState, 'totalXp' | 'dailyXp' | 'currentStreak' | 'bestStreak' | 'lastActiveDate'>>) => void;
+  setGamification: (
+    g: Partial<Pick<ProgressState, 'totalXp' | 'dailyXp' | 'currentStreak' | 'bestStreak' | 'lastActiveDate' | 'streakDate'>>,
+  ) => void;
   unlockAchievements: (ids: string[]) => void;
   hydrateFromServer: (data: Partial<ProgressState>) => void;
   reset: () => void;
@@ -45,6 +49,7 @@ const initial = {
   currentStreak: 0,
   bestStreak: 0,
   lastActiveDate: null,
+  streakDate: null,
   levels: {},
   achievements: [],
   session: null,

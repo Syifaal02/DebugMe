@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 import { CodeBlock } from '@/components/learning/CodeBlock';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { colors, monoText } from '@/constants/theme';
 import type { FillCodeChallenge } from '@/types/content';
 
@@ -19,7 +20,9 @@ export function FillCode({ challenge, value, onChange, disabled }: Props) {
         code={challenge.code}
         renderBlank={() => (
           <View className="mx-1.5 min-w-[64px] items-center rounded-full border-2 border-dashed border-sun bg-[#4B4A3C] px-3">
-            <Text className="font-mono-bold text-[14px] leading-6 text-sun" style={monoText}>{value ?? ' '}</Text>
+            <Text className="font-mono-bold text-[14px] leading-6 text-sun" style={monoText}>
+              {value ?? ' '}
+            </Text>
           </View>
         )}
       />
@@ -35,18 +38,24 @@ export function FillCode({ challenge, value, onChange, disabled }: Props) {
         {challenge.options.map((tok, i) => {
           const selected = value === tok;
           return (
-            <Pressable
+            <PressableScale
               key={`${tok}-${i}`}
               disabled={disabled}
               onPress={() => onChange(tok)}
-              className={`h-16 min-w-[70px] flex-1 items-center justify-center rounded-3xl border-b-[5px] ${
-                selected ? 'border-sun-dark bg-sun' : 'border-surface-edge bg-white'
-              }`}
+              className="min-w-[70px] flex-1"
+              hoverScale={1.05}
+              pressScale={0.92}
             >
-              <Text className="font-mono-bold text-lg text-ink" style={monoText}>
-                {tok}
-              </Text>
-            </Pressable>
+              <View
+                className={`h-16 items-center justify-center rounded-3xl border-b-[5px] ${
+                  selected ? 'border-sun-dark bg-sun' : 'border-surface-edge bg-white'
+                }`}
+              >
+                <Text className="font-mono-bold text-lg text-ink" style={monoText}>
+                  {tok}
+                </Text>
+              </View>
+            </PressableScale>
           );
         })}
       </View>

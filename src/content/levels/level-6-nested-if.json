@@ -4,9 +4,203 @@
   "slug": "nested-if",
   "order": 6,
   "title": "Nested IF",
-  "description": "",
-  "keyConcepts": [],
+  "description": "Buat keputusan bertingkat dengan `if` di dalam `if`.",
+  "keyConcepts": [
+    "if di dalam if",
+    "Guard clause",
+    "Pasangan else"
+  ],
   "xpBonus": 20,
-  "materials": [],
-  "challenges": []
+  "materials": [
+    {
+      "id": "L6-M1",
+      "order": 1,
+      "title": "if di Dalam if",
+      "paragraphs": [
+        "**Nested if** adalah if yang berada di dalam blok if (atau else) lain. Kondisi di dalam hanya dicek jika kondisi di luarnya terpenuhi.",
+        "Cocok untuk keputusan bertahap. Di ATM: kartu valid dulu, lalu PIN benar, lalu saldo cukup. Setiap tahap punya pesan kesalahan sendiri.",
+        "Jika `kartu_valid = 0`, langsung tercetak “Kartu tidak valid” dan kondisi di dalamnya tidak pernah dicek."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int kartu_valid = 1, pin_benar = 1;\nint saldo = 500000, tarik = 750000;\n\nif (kartu_valid) {\n    if (pin_benar) {\n        if (saldo >= tarik) {\n            saldo = saldo - tarik;\n            printf(\"Ambil uang Anda\\n\");\n        } else {\n            printf(\"Saldo tidak cukup\\n\");\n        }\n    } else {\n        printf(\"PIN salah\\n\");\n    }\n} else {\n    printf(\"Kartu tidak valid\\n\");\n}"
+      },
+      "realExample": "Masuk konser: tiket dicek dulu di gerbang. Hanya yang punya tiket yang dicek tasnya di pintu kedua.",
+      "note": null
+    },
+    {
+      "id": "L6-M2",
+      "order": 2,
+      "title": "Versi Datar & Dua Dimensi",
+      "paragraphs": [
+        "Hasil yang sama bisa dibuat tanpa menjorok dalam-dalam dengan membalik kondisi menjadi pengecekan “gagal”. Pola ini disebut **guard clause** (penjaga).",
+        "Gunakan nested if bila kondisi dalam benar-benar bergantung pada kondisi luar, atau tiap cabang punya beberapa langkah berbeda. Contoh: harga tiket bioskop bergantung pada hari **dan** umur."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "// versi datar (guard clause)\nif (!kartu_valid) {\n    printf(\"Kartu tidak valid\\n\");\n} else if (!pin_benar) {\n    printf(\"PIN salah\\n\");\n} else if (saldo < tarik) {\n    printf(\"Saldo tidak cukup\\n\");\n} else {\n    printf(\"Ambil uang Anda\\n\");\n}\n\n// dua dimensi: hari x umur\nint akhir_pekan = 1, umur = 10, harga;\nif (akhir_pekan) {\n    if (umur < 12) harga = 25000;\n    else harga = 50000;\n} else {\n    if (umur < 12) harga = 20000;\n    else harga = 35000;\n}"
+      },
+      "realExample": null,
+      "note": "jika kedalaman lebih dari 3 tingkat, pertimbangkan versi datar dengan `else if`, atau gabungkan syarat dengan `&&`."
+    },
+    {
+      "id": "L6-M3",
+      "order": 3,
+      "title": "Pasangan else (Dangling else)",
+      "paragraphs": [
+        "Di C, `else` selalu berpasangan dengan `if` **terdekat** yang belum punya else. Indentasi **tidak** memengaruhi pasangan, berbeda dengan Python.",
+        "Pada kode pertama, else terlihat milik if luar, padahal milik `if (b > 0)`. Untuk `a = 5, b = -1` tercetak “Y”.",
+        "Gunakan kurung kurawal untuk menentukan pasangan else dengan tegas, seperti pada kode kedua."
+      ],
+      "code": {
+        "filename": "main.c",
+        "source": "int a = 5, b = -1;\n\n// menipu: else milik if (b > 0)\nif (a > 0)\n    if (b > 0)\n        printf(\"X\\n\");\nelse\n    printf(\"Y\\n\");      // tercetak Y\n\n// tegas: else milik if (a > 0)\nif (a > 0) {\n    if (b > 0) {\n        printf(\"X\\n\");\n    }\n} else {\n    printf(\"Y\\n\");      // tidak tercetak\n}"
+      },
+      "realExample": null,
+      "note": "selalu pakai `{ }` pada nested if supaya pasangan else jelas dan tidak menipu."
+    }
+  ],
+  "challenges": [
+    {
+      "id": "L6-C1",
+      "order": 1,
+      "type": "multiple_choice",
+      "prompt": "Pada kode ATM, jika kartu dan PIN benar, saldo = 50000, dan tarik = 100000, apa outputnya?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "Ambil uang Anda"
+        },
+        {
+          "id": "B",
+          "text": "Saldo tidak cukup"
+        },
+        {
+          "id": "C",
+          "text": "PIN salah"
+        },
+        {
+          "id": "D",
+          "text": "Kartu tidak valid"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Benar! Kartu dan PIN lolos, tetapi 50.000 kurang dari 100.000.",
+      "feedbackWrong": "Telusuri tahap demi tahap: kartu valid, PIN benar, lalu `50000 >= 100000` salah, sehingga masuk else: “Saldo tidak cukup”.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L6-C2",
+      "order": 2,
+      "type": "multiple_choice",
+      "prompt": "Jika kartu_valid = 0, berapa kondisi if yang dicek pada kode ATM bersarang?",
+      "code": null,
+      "options": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "2"
+        },
+        {
+          "id": "C",
+          "text": "3"
+        },
+        {
+          "id": "D",
+          "text": "0"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "Tepat! Hanya `if (kartu_valid)` yang dicek, lalu langsung ke else.",
+      "feedbackWrong": "Kondisi dalam hanya dicek jika kondisi luar benar. Karena kartu tidak valid, hanya 1 kondisi yang dicek.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L6-C3",
+      "order": 3,
+      "type": "multiple_choice",
+      "prompt": "Berapa harga tiket untuk hari biasa (akhir_pekan = 0) dan umur 10?",
+      "code": {
+        "filename": "main.c",
+        "source": "if (akhir_pekan) {\n    if (umur < 12) harga = 25000;\n    else harga = 50000;\n} else {\n    if (umur < 12) harga = 20000;\n    else harga = 35000;\n}"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "20000"
+        },
+        {
+          "id": "B",
+          "text": "25000"
+        },
+        {
+          "id": "C",
+          "text": "35000"
+        },
+        {
+          "id": "D",
+          "text": "50000"
+        }
+      ],
+      "answer": "A",
+      "feedbackCorrect": "Benar! Bukan akhir pekan, masuk else luar, lalu umur 10 < 12 sehingga Rp20.000.",
+      "feedbackWrong": "`akhir_pekan` bernilai 0, jadi masuk ke else luar. Di dalamnya `10 < 12` benar, sehingga harga 20000.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L6-C4",
+      "order": 4,
+      "type": "multiple_choice",
+      "prompt": "Apa output kode berikut?",
+      "code": {
+        "filename": "main.c",
+        "source": "int a = 5, b = -1;\nif (a > 0)\n    if (b > 0)\n        printf(\"X\");\nelse\n    printf(\"Y\");"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "X"
+        },
+        {
+          "id": "B",
+          "text": "Y"
+        },
+        {
+          "id": "C",
+          "text": "Tidak ada output"
+        },
+        {
+          "id": "D",
+          "text": "XY"
+        }
+      ],
+      "answer": "B",
+      "feedbackCorrect": "Tepat! Di C, else berpasangan dengan if terdekat, yaitu `if (b > 0)`. Indentasinya menipu.",
+      "feedbackWrong": "Indentasi tidak berpengaruh di C. else milik `if (b > 0)` yang terdekat. Karena `a > 0` benar dan `b > 0` salah, tercetak “Y”.",
+      "hint": null,
+      "xp": null
+    },
+    {
+      "id": "L6-C5",
+      "order": 5,
+      "type": "run_code",
+      "prompt": "Member dengan total minimal Rp100.000 mendapat diskon 20%. Ubah nilai `total` agar program mencetak “Diskon: 20”, lalu jalankan.",
+      "starterCode": {
+        "filename": "main.c",
+        "source": "#include <stdio.h>\n\nint main() {\n    int member = 1;\n    int total = 75000;\n    int diskon;\n\n    if (member) {\n        if (total >= 100000) diskon = 20;\n        else diskon = 10;\n    } else {\n        if (total >= 100000) diskon = 5;\n        else diskon = 0;\n    }\n    printf(\"Diskon: %d\", diskon);\n    return 0;\n}"
+      },
+      "expectedOutput": "Diskon: 20",
+      "feedbackCorrect": "Berhasil! Member dengan total minimal 100.000 masuk ke cabang diskon 20.",
+      "feedbackWrong": "Output belum “Diskon: 20”. Program sudah masuk cabang member, tetapi total masih di bawah 100.000. Naikkan nilai `total`.",
+      "hint": "Coba total = 150000.",
+      "xp": null
+    }
+  ]
 }

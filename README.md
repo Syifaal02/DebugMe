@@ -25,7 +25,8 @@ Perintah lain:
 |---|---|
 | `npm run typecheck` | Cek TypeScript |
 | `npm run validate:content` | Cek isi JSON materi & soal |
-| `npm run seed:content` | Upload konten JSON ke Supabase |
+| `npm run seed:content` | Upload konten JSON ke Supabase (butuh service key) |
+| `npm run seed:sql` | Buat `supabase/seed.sql` dari konten JSON (untuk SQL Editor) |
 | `npx eas-cli build -p android --profile preview` | Build APK untuk uji coba/demo |
 
 ## 2. Mode data
@@ -65,7 +66,7 @@ src/
 supabase/
 ├── migrations/                  # Skema DB sesuai ERD + RLS
 └── functions/                   # Edge Functions: check-answer, complete-level
-scripts/                         # validate-content.js, seed-content.js
+scripts/                         # validate-content.js, seed-content.js, build-seed-sql.js
 ```
 
 ## 4. Peta user flow → layar
@@ -130,10 +131,14 @@ Di `src/constants/gamification.ts` (dan salinannya untuk server di `supabase/fun
 ## 7. Menyambungkan Supabase
 
 1. Buat project di [supabase.com](https://supabase.com), aktifkan **Anonymous sign-ins** (Auth → Providers) untuk mode Siswa Tamu.
-2. Jalankan `supabase/migrations/20261015000000_init.sql` di SQL Editor (atau `npx supabase db push`).
+2. Jalankan **semua** file di `supabase/migrations/` **berurutan** di SQL Editor (`20261015000000_init.sql`, `20261108000000_streak_duolingo.sql`, `20261108000100_kunci_kolom_pengguna.sql`), atau `npx supabase db push`.
 3. Deploy fungsi: `npx supabase functions deploy check-answer` dan `complete-level`.
-4. Isi `.env` (URL + anon key), lalu `SUPABASE_SERVICE_ROLE_KEY=... npm run seed:content` (service key **jangan** di-commit).
+4. Masukkan materi, soal, dan achievement ke database. Pilih salah satu:
+   - **Tanpa service key (paling mudah):** buka `supabase/seed.sql`, salin seluruh isinya, lalu Run di SQL Editor. File ini sudah berisi 7 level × 3 materi × 5 soal.
+   - **Lewat skrip:** isi `.env` (URL + anon key), lalu `SUPABASE_SERVICE_ROLE_KEY=... npm run seed:content` (service key **jangan** di-commit).
 5. Ganti `EXPO_PUBLIC_DATA_MODE=remote`.
+
+Setelah mengubah JSON di `src/content/`, jalankan `npm run validate:content` lalu `npm run seed:sql` untuk membuat ulang `supabase/seed.sql`, kemudian Run lagi di SQL Editor. Seed aman dijalankan berulang: data lama diperbarui, dan materi/soal yang dihapus dari JSON ikut terhapus di database.
 
 ## 8. Pembagian tugas (sesuai proposal)
 

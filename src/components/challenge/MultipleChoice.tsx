@@ -1,5 +1,6 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { CodeBlock } from '@/components/learning/CodeBlock';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { monoText } from '@/constants/theme';
 import type { MultipleChoiceChallenge } from '@/types/content';
 
@@ -19,21 +20,34 @@ export function MultipleChoice({ challenge, value, onChange, disabled }: Props) 
         {challenge.options.map((o) => {
           const selected = value === o.id;
           return (
-            <Pressable
+            <PressableScale
               key={o.id}
               disabled={disabled}
               onPress={() => onChange(o.id)}
-              className={`min-h-[64px] flex-row items-center gap-4 rounded-3xl px-4 py-3 ${
-                selected ? 'border-2 border-b-[5px] border-sky-light bg-sky-tint' : 'border-b-[5px] border-surface-line bg-white'
-              }`}
+              hoverScale={1.02}
+              pressScale={0.97}
             >
-              <View className={`h-10 w-10 items-center justify-center rounded-full ${selected ? 'bg-primary' : 'bg-sky-soft'}`}>
-                <Text className={`font-body-bold text-sm ${selected ? 'text-white' : 'text-primary-deep'}`}>{o.id}</Text>
+              <View
+                className={`min-h-[64px] flex-row items-center gap-4 rounded-3xl px-4 py-3 ${
+                  selected
+                    ? 'border-2 border-b-[5px] border-sky-light bg-sky-tint'
+                    : 'border-b-[5px] border-surface-line bg-white'
+                }`}
+              >
+                <View
+                  className={`h-10 w-10 items-center justify-center rounded-full ${selected ? 'bg-primary' : 'bg-sky-soft'}`}
+                >
+                  <Text
+                    className={`font-body-bold text-sm ${selected ? 'text-white' : 'text-primary-deep'}`}
+                  >
+                    {o.id}
+                  </Text>
+                </View>
+                <Text className="flex-1 font-mono text-base text-ink" style={monoText}>
+                  {o.text}
+                </Text>
               </View>
-              <Text className="flex-1 font-mono text-base text-ink" style={monoText}>
-                {o.text}
-              </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>

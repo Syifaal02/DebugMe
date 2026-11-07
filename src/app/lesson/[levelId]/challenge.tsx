@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { ArrangeCode } from '@/components/challenge/ArrangeCode';
 import { CodeSimulator } from '@/components/challenge/CodeSimulator';
@@ -17,6 +17,7 @@ import { colors } from '@/constants/theme';
 import { useLevel } from '@/hooks/useModule';
 import { todayKey } from '@/lib/date';
 import { challengeService, type Answer } from '@/services/challengeService';
+import { effectiveStreak } from '@/services/gamificationRules';
 import { useHeartStore } from '@/stores/heartStore';
 import { useProgressStore } from '@/stores/progressStore';
 import type { Challenge } from '@/types/content';
@@ -39,7 +40,6 @@ export default function ChallengeScreen() {
   const id = Number(levelId);
   const { level, loading } = useLevel(id);
   const hearts = useHeartStore((s) => s.hearts);
-  const streakDateBefore = useRef(useProgressStore.getState().lastActiveDate);
 
   const challenges = useMemo(() => [...(level?.challenges ?? [])].sort((a, b) => a.order - b.order), [level]);
   const [index, setIndex] = useState(0);
@@ -52,9 +52,23 @@ export default function ChallengeScreen() {
   const c = challenges[index];
 
   const finish = async () => {
+    // Streak ala Duolingo: bertambah saat pelajaran PERTAMA hari ini selesai → tampilkan layar streak.
+    const before = useProgressStore.getState();
+    const fromStreak = effectiveStreak(before);
+    const extendedBefore = before.streakDate === todayKey();
     await challengeService.completeLevel(level.id, level.xpBonus);
-    const firstActivityToday = streakDateBefore.current !== todayKey();
-    router.replace({ pathname: '/lesson/[levelId]/complete', params: { levelId: String(level.id), streak: firstActivityToday ? '1' : '0' } });
+    const extendedNow = !extendedBefore && useProgressStore.getState().streakDate === todayKey();
+    router.replace({
+      pathname: '/lesson/[levelId]/complete',
+      params: { levelId: String(level.id), streak: extendedNow ? '1' : '0', from: String(fromStreak) },
+    });
+  };
+
+  /** Jawaban salah → tutup feedback lalu buka materi level ini. Kembali dari materi = coba lagi soal yang sama. */
+  const reviewMaterial = () => {
+    setResult(null);
+    setAnswer(null);
+    router.push(`/review/${level.id}`);
   };
 
   const check = async () => {
@@ -138,7 +152,7 @@ export default function ChallengeScreen() {
 
       {result ? (
         <View className="absolute bottom-0 left-0 right-0">
-          <FeedbackSheet result={result} onContinue={onContinue} continueLabel="LANJUTKAN" />
+          <FeedbackSheet result={result} onContinue={onContinue} onReview={reviewMaterial} />
         </View>
       ) : null}
     </View>

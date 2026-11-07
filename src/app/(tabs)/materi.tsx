@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { colors } from '@/constants/theme';
 import { useLearningPath } from '@/hooks/useLearningPath';
 
@@ -24,7 +25,7 @@ export default function Materi() {
             const locked = state === 'locked';
             const done = state === 'completed';
             return (
-              <Pressable key={level.id} disabled={locked} onPress={() => router.push(`/review/${level.id}`)}>
+              <PressableScale key={level.id} shake={locked} hoverScale={1.02} pressScale={0.97} onPress={() => !locked && router.push(`/review/${level.id}`)}>
                 <Card className={`flex-row items-center gap-4 ${locked ? 'opacity-60' : ''}`}>
                   <View
                     className={`h-12 w-12 items-center justify-center rounded-full ${done ? 'bg-mint-bright' : locked ? 'bg-surface-high' : 'bg-sky-soft'}`}
@@ -43,7 +44,7 @@ export default function Materi() {
                   </View>
                   {!locked ? <Ionicons name="chevron-forward" size={18} color={colors.inkSoft} /> : null}
                 </Card>
-              </Pressable>
+              </PressableScale>
             );
           })}
         </View>
