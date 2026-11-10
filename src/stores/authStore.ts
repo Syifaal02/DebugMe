@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { authService } from '@/services/authService';
+import { authService, type AvatarImage } from '@/services/authService';
 import type { UserProfile } from '@/types/user';
 
 type Status = 'loading' | 'authenticated' | 'unauthenticated';
@@ -11,8 +11,8 @@ interface AuthState {
   init: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<boolean>;
   signUp: (username: string, email: string, password: string) => Promise<boolean>;
-  signInAsGuest: () => Promise<boolean>;
   resetPassword: (email: string) => Promise<boolean>;
+  updateAvatar: (image: AvatarImage) => Promise<boolean>;
   signOut: () => Promise<void>;
   clearError: () => void;
 }
@@ -29,7 +29,7 @@ async function run(set: (p: Partial<AuthState>) => void, fn: () => Promise<UserP
   }
 }
 
-export const useAuthStore = create<AuthState>()((set) => ({
+export const useAuthStore = create<AuthState>()((set, get) => ({
   status: 'loading',
   user: null,
   error: null,
@@ -39,7 +39,6 @@ export const useAuthStore = create<AuthState>()((set) => ({
   },
   signIn: (email, password) => run(set, () => authService.signIn(email, password)),
   signUp: (username, email, password) => run(set, () => authService.signUp(username, email, password)),
-  signInAsGuest: () => run(set, () => authService.signInAsGuest()),
   resetPassword: async (email) => {
     set({ error: null });
     try {
@@ -50,6 +49,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
       return false;
     }
   },
+  updateAvatar: (image) =>
+    run(set, async () => {
+      const user = get().user;
+      if (!user) throw new Error('Silakan masuk dulu.');
+      return authService.updateAvatar(user, image);
+    }),
   signOut: async () => {
     await authService.signOut();
     set({ user: null, status: 'unauthenticated' });

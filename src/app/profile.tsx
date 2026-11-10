@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
 import { MAX_HEARTS } from '@/constants/gamification';
 import { colors } from '@/constants/theme';
@@ -16,9 +18,10 @@ import { useAuthStore } from '@/stores/authStore';
 import { useProgressStore } from '@/stores/progressStore';
 import type { AchievementDef } from '@/types/content';
 
-/** Profil Saya: total XP, heart, streak, level selesai, rekor, pencapaian. (PIC: Front End 2) */
+/** Profil Saya: foto profil (ketuk untuk ganti), total XP, heart, streak, level selesai, rekor, pencapaian. (PIC: Front End 2) */
 export default function Profile() {
-  const { user, signOut } = useAuthStore();
+  const { user, signOut, updateAvatar, error } = useAuthStore();
+  const [uploading, setUploading] = useState(false);
   const progress = useProgressStore();
   const { totalXp, bestStreak, achievements } = progress;
   const currentStreak = effectiveStreak(progress);
@@ -34,6 +37,22 @@ export default function Profile() {
     await signOut();
     progressService.clearLocal();
     router.replace('/(auth)/login');
+  };
+
+  const pickAvatar = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return;
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+    if (res.canceled) return;
+    setUploading(true);
+    await updateAvatar(res.assets[0]);
+    setUploading(false);
   };
 
   const joined = user ? new Date(user.createdAt).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) : '';
@@ -58,23 +77,30 @@ export default function Profile() {
       <View className="items-center overflow-hidden rounded-[32px] bg-surface-low px-5 pb-5 pt-6">
         <View className="absolute -right-10 -top-8 h-44 w-44 rounded-full bg-sky-tint" />
         <View className="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-sun-pale" />
-        <View>
+        <PressableScale onPress={pickAvatar} disabled={uploading} accessibilityLabel="Ganti foto profil">
           <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-sky-light bg-white">
             {user?.avatarUrl ? (
-              <Image source={{ uri: user.avatarUrl }} className="h-full w-full" />
+              <Image source={{ uri: user.avatarUrl }} style={{ width: '100%', height: '100%' }} />
             ) : (
               <Ionicons name="person" size={44} color={colors.primary} />
             )}
+            {uploading ? (
+              <View className="absolute inset-0 items-center justify-center bg-black/40">
+                <ActivityIndicator color="#FFFFFF" />
+              </View>
+            ) : null}
           </View>
-          <View className="absolute -bottom-1 -right-1 h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-mint-bright">
-            <Ionicons name="checkmark-circle" size={18} color={colors.mint} />
+          <View className="absolute -bottom-1 -right-1 h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-sun">
+            <Ionicons name="camera" size={16} color={colors.ink} />
           </View>
-        </View>
-        <Text className="mt-3 font-body-xb text-[28px] text-ink">{user?.username ?? 'Siswa'}</Text>
+        </PressableScale>
+        <Text className="mt-2 font-body-md text-xs text-ink-muted">Ketuk foto untuk mengganti</Text>
+        {error ? <Text className="mt-1 text-center font-body-md text-xs text-danger">{error}</Text> : null}
+        <Text className="mt-2 font-body-xb text-[28px] text-ink">{user?.username ?? 'Siswa'}</Text>
         <View className="mt-1 flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1.5">
           <Ionicons name="school" size={14} color={colors.primary} />
           <Text className="font-body-sb text-[13px] text-ink-soft">
-            {user?.isGuest ? 'Siswa Tamu' : 'Siswa SMK RPL'} • Pemula Percabangan
+            Siswa SMK RPL • Pemula Percabangan
           </Text>
         </View>
         {joined ? (

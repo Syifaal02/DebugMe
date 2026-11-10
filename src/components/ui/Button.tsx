@@ -20,7 +20,7 @@ interface Props {
 
 // Tombol 3D ala Duolingo: "muka" tombol duduk di atas "tepi" berwarna lebih gelap setebal `depth`.
 // Ditekan → muka turun menutup tepi (terasa ditekan). Hover → sedikit membesar.
-// primary = kuning ("MASUK", "LANJUTKAN"); secondary = "Masuk Sebagai Siswa Tamu";
+// primary = kuning ("MASUK", "LANJUTKAN"); secondary = aksi sekunder (latar abu);
 // outline = putih bergaris ("LIHAT MATERI"); ghost = teks saja ("Lihat Silabus Lengkap").
 const styles: Record<
   Variant,

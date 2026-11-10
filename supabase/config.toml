@@ -2,7 +2,7 @@
 project_id = "debugme"
 
 [auth]
-enable_anonymous_sign_ins = true
+enable_anonymous_sign_ins = false
 
 [functions.check-answer]
 verify_jwt = true

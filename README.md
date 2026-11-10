@@ -74,7 +74,7 @@ scripts/                         # validate-content.js, seed-content.js, build-s
 | User flow (proposal) | Layar / file |
 |---|---|
 | Splash → sudah punya akun? | `app/index.tsx` |
-| Autentikasi (registrasi, login, lupa sandi, Siswa Tamu) | `app/(auth)/*` · `services/authService.ts` |
+| Autentikasi (registrasi, login, lupa sandi, foto profil) | `app/(auth)/*` · `services/authService.ts` |
 | Home / Learning Path, level terkunci/terbuka | `app/(tabs)/index.tsx` · `hooks/useLearningPath.ts` |
 | Detail Level → Mulai Belajar | `app/level/[levelId].tsx` |
 | Microlearning (konsep → contoh → lanjut) | `app/lesson/[levelId]/learn.tsx` |
@@ -130,8 +130,8 @@ Di `src/constants/gamification.ts` (dan salinannya untuk server di `supabase/fun
 
 ## 7. Menyambungkan Supabase
 
-1. Buat project di [supabase.com](https://supabase.com), aktifkan **Anonymous sign-ins** (Auth → Providers) untuk mode Siswa Tamu.
-2. Jalankan **semua** file di `supabase/migrations/` **berurutan** di SQL Editor (`20261015000000_init.sql`, `20261108000000_streak_duolingo.sql`, `20261108000100_kunci_kolom_pengguna.sql`), atau `npx supabase db push`.
+1. Buat project di [supabase.com](https://supabase.com). Biarkan **Anonymous sign-ins** nonaktif (Auth → Providers) — isi app hanya untuk akun yang terdaftar & login.
+2. Jalankan **semua** file di `supabase/migrations/` **berurutan** di SQL Editor (`20261015000000_init.sql`, `20261108000000_streak_duolingo.sql`, `20261108000100_kunci_kolom_pengguna.sql`, `20261108000200_avatar_storage.sql` → bucket foto profil), atau `npx supabase db push`.
 3. Deploy fungsi: `npx supabase functions deploy check-answer` dan `complete-level`.
 4. Masukkan materi, soal, dan achievement ke database. Pilih salah satu:
    - **Tanpa service key (paling mudah):** buka `supabase/seed.sql`, salin seluruh isinya, lalu Run di SQL Editor. File ini sudah berisi 7 level × 3 materi × 5 soal.

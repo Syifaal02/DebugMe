@@ -3,7 +3,6 @@ export interface UserProfile {
   username: string;
   email: string | null;
   avatarUrl: string | null;
-  isGuest: boolean;
   createdAt: string;
 }
 

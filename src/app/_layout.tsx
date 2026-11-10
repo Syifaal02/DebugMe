@@ -24,10 +24,12 @@ import { useHeartStore } from '@/stores/heartStore';
  * Root navigator (Stack). Struktur rute = user flow di proposal:
  *   index (Splash) → (auth) login/registrasi → (tabs) Home/Materi/Progress
  *   → level/[id] (pop-up detail) → lesson/[id]/learn → challenge → complete → streak
+ * Semua isi app ada di dalam Stack.Protected: hanya bisa dibuka setelah daftar & login.
  */
 export default function RootLayout() {
   const init = useAuthStore((s) => s.init);
   const user = useAuthStore((s) => s.user);
+  const signedIn = useAuthStore((s) => s.status === 'authenticated');
   const refreshHearts = useHeartStore((s) => s.refresh);
   const [fontsLoaded, fontError] = useFonts({
     LilitaOne_400Regular,
@@ -59,16 +61,18 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="level/[levelId]"
-            options={{ presentation: 'transparentModal', animation: 'fade' }}
-          />
-          <Stack.Screen name="lesson/[levelId]" options={{ gestureEnabled: false }} />
-          <Stack.Screen name="hearts-empty" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="streak" options={{ animation: 'fade', gestureEnabled: false }} />
-          <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
-          <Stack.Screen name="review/[levelId]" />
+          <Stack.Protected guard={signedIn}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="level/[levelId]"
+              options={{ presentation: 'transparentModal', animation: 'fade' }}
+            />
+            <Stack.Screen name="lesson/[levelId]" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="hearts-empty" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="streak" options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="review/[levelId]" />
+          </Stack.Protected>
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
