@@ -52,9 +52,7 @@ export default function RootLayout() {
     if (user) progressService.pull(user.id).catch(console.warn);
   }, [user]);
 
-    // DEBUG: sementara jangan tahan tampilan saat font belum selesai dimuat
-
-    //if (!fontsLoaded && !fontError) return null;
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

@@ -41,20 +41,10 @@ export default function Register() {
         <TextField label="Nama Pengguna" icon="person-outline" placeholder="Bagas Adi" autoCapitalize="words" value={form.username} onChangeText={set('username')} />
         <TextField label="Email" icon="at" keyboardType="email-address" placeholder="nama@smk.sch.id" value={form.email} onChangeText={set('email')} />
         <TextField label="Kata Sandi" icon="lock-closed-outline" secure placeholder="Minimal 6 karakter" value={form.password} onChangeText={set('password')} />
-<<<<<<< Updated upstream
         <TextField label="Konfirmasi Kata Sandi" icon="lock-closed-outline" secure placeholder="Ulangi kata sandi" value={form.confirm} onChangeText={set('confirm')} />
-        {localError || error ? (
-          <Text className={`mb-3 font-body-md text-sm ${error?.startsWith('Akun dibuat') ? 'text-primary' : 'text-danger'}`}>
-            {localError ?? error}
-          </Text>
-        ) : null}
+        {localError || error ? <Text className="mb-3 font-body-md text-sm text-danger">{localError ?? error}</Text> : null}
+        {notice ? <Text className="mb-3 font-body-md text-sm text-mint">{notice}</Text> : null}
         <Button title="DAFTAR" iconRight="arrow-forward" onPress={submit} loading={loading} className="mt-1" />
-=======
-        <TextField label="Konfirmasi Kata Sandi" icon="lock-closed-outline" secure value={form.confirm} onChangeText={set('confirm')} />
-        {localError || error ? <Text className="mb-3 font-body text-sm text-danger">{localError ?? error}</Text> : null}
-        {notice ? <Text className="mb-3 font-body text-sm text-leaf-dark">{notice}</Text> : null}
-        <Button title="DAFTAR" iconRight="arrow-forward" onPress={submit} loading={loading} />
->>>>>>> Stashed changes
       </Card>
       <Text className="mt-7 text-center font-body-md text-base text-ink">
         Sudah punya akun?{'  '}

@@ -20,3 +20,6 @@ yarn-error.*
 *.tsbuildinfo
 supabase/.temp/
 supabase/.branches/
+
+# IDE (Android Studio / IntelliJ)
+.idea/

@@ -1,4 +1,3 @@
-
 /**
  * Auth Controller & Session Manager (PIC: Backend 1).
  * Mode local: akun disimpan di perangkat (tanpa server) agar UI bisa dikembangkan dulu.
@@ -24,6 +23,11 @@ function hashPassword(password: string) {
 
 /** Foto dari image picker (`base64` diminta agar bisa disimpan/diunggah di semua platform). */
 export type AvatarImage = { uri: string; mimeType?: string | null; base64?: string | null };
+
+/** Hasil daftar: langsung masuk, atau harus konfirmasi email dulu (Supabase "Confirm email" aktif). */
+export type SignUpResult =
+  | { status: 'signed-in'; user: UserProfile }
+  | { status: 'confirmation-required' };
 
 const localAccounts = () => getJSON<Record<string, LocalAccount>>(LOCAL_ACCOUNTS_KEY) ?? {};
 
@@ -88,7 +92,7 @@ const local = {
     setJSON(LOCAL_ACCOUNTS_KEY, { ...accounts, [key]: account });
     const user = toProfile(account);
     setJSON(LOCAL_USER_KEY, user);
-    return user;
+    return { status: 'signed-in', user } as SignUpResult;
   },
   async resetPassword(email: string) {
     validateEmail(email);
@@ -129,32 +133,16 @@ const remote = {
   async signUp(username: string, email: string, password: string) {
     validateEmail(email);
     validatePassword(password);
-
-import { supabase } from '../lib/supabase';
-
-export const authService = {
-  /**
-   * 1. REGISTRASI PENGGUNA BARU
-   * Mendaftar dengan email dan password. 
-   * 'nama_pengguna' dikirim lewat metadata agar ditangkap oleh Trigger SQL kita.
-   */
-  async register(email: string, kataSandi: string, namaPengguna: string) {
-
     const { data, error } = await supabase.auth.signUp({
       email,
-      password: kataSandi,
-      options: {
-        data: {
-          nama_pengguna: namaPengguna,
-        },
-      },
+      password,
+      options: { data: { nama_pengguna: username } }, // dipakai trigger handle_new_user
     });
-
     if (error) throw new Error(error.message);
     if (!data.user) throw new Error('Registrasi gagal. Coba lagi.');
     // "Confirm email" aktif di Supabase → belum ada sesi sampai email dikonfirmasi
-    if (!data.session) throw new Error('Akun dibuat. Cek email untuk konfirmasi, lalu masuk.');
-    return loadProfile(data.user.id, email);
+    if (!data.session) return { status: 'confirmation-required' } as SignUpResult;
+    return { status: 'signed-in', user: await loadProfile(data.user.id, email) } as SignUpResult;
   },
   async resetPassword(email: string) {
     validateEmail(email);
@@ -183,48 +171,4 @@ export const authService = {
   },
 };
 
-    if (error) throw error;
-    return data;
-  },
-
-  /**
-   * 2. LOGIN PENGGUNA TERDAFTAR
-   */
-  async login(email: string, kataSandi: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password: kataSandi,
-    });
-
-    if (error) throw error;
-    return data;
-  },
-
-  /**
-   * 3. MASUK SEBAGAI SISWA TAMU (ANONIM)
-   * Mengizinkan user mencoba aplikasi tanpa membuat akun.
-   */
-  async loginAsGuest() {
-    const { data, error } = await supabase.auth.signInAnonymously();
-    
-    if (error) throw error;
-    return data;
-  },
-
-  /**
-   * 4. KELUAR (LOGOUT)
-   */
-  async logout() {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-  },
-  
-  /**
-   * 5. MENDAPATKAN SESI SAAT INI
-   */
-  async getCurrentSession() {
-    const { data: { session }, error } = await supabase.auth.getSession();
-    if (error) throw error;
-    return session;
-  }
-};
+export const authService = DATA_MODE === 'remote' ? remote : local;

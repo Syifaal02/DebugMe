@@ -130,7 +130,6 @@ Di `src/constants/gamification.ts` (dan salinannya untuk server di `supabase/fun
 
 ## 7. Menyambungkan Supabase
 
-<<<<<<< Updated upstream
 1. Buat project di [supabase.com](https://supabase.com). Biarkan **Anonymous sign-ins** nonaktif (Auth → Providers) — isi app hanya untuk akun yang terdaftar & login.
 2. Jalankan **semua** file di `supabase/migrations/` **berurutan** di SQL Editor (`20261015000000_init.sql`, `20261108000000_streak_duolingo.sql`, `20261108000100_kunci_kolom_pengguna.sql`, `20261108000200_avatar_storage.sql` → bucket foto profil), atau `npx supabase db push`.
 3. Deploy fungsi: `npx supabase functions deploy check-answer` dan `complete-level`.
@@ -138,15 +137,6 @@ Di `src/constants/gamification.ts` (dan salinannya untuk server di `supabase/fun
    - **Tanpa service key (paling mudah):** buka `supabase/seed.sql`, salin seluruh isinya, lalu Run di SQL Editor. File ini sudah berisi 7 level × 3 materi × 5 soal.
    - **Lewat skrip:** isi `.env` (URL + anon key), lalu `SUPABASE_SERVICE_ROLE_KEY=... npm run seed:content` (service key **jangan** di-commit).
 5. Ganti `EXPO_PUBLIC_DATA_MODE=remote`.
-=======
-1. Buat project di [supabase.com](https://supabase.com), lalu buka **Authentication → Providers** dan aktifkan Email. Aktifkan **Anonymous sign-ins** juga jika fitur Siswa Tamu akan dipakai.
-2. Jalankan kedua file di `supabase/migrations/` melalui SQL Editor secara berurutan (atau `npx supabase db push`). Trigger akan membuat baris `pengguna` dan `gamifikasi_pengguna` setiap akun Auth didaftarkan.
-3. Isi `.env` dengan **Project URL** dan **anon/publishable key** dari **Project Settings → API Keys**. Jangan masukkan `service_role` key ke `EXPO_PUBLIC_*` atau aplikasi mobile.
-4. Atur `EXPO_PUBLIC_DATA_MODE=remote`, lalu restart Expo (`npx expo start -c`). Registrasi/login menggunakan Supabase Auth; profil disimpan di PostgreSQL `public.pengguna`. Jika konfirmasi email aktif, verifikasi email terlebih dahulu sebelum login.
-5. Untuk memakai seluruh fitur konten/progres remote, deploy fungsi: `npx supabase functions deploy check-answer` dan `npx supabase functions deploy complete-level`. Isi `SUPABASE_SERVICE_ROLE_KEY` hanya saat menjalankan `npm run seed:content` secara lokal; jangan di-commit.
-
-Jika konfigurasi Supabase belum lengkap, aplikasi akan menampilkan pesan konfigurasi saat mode `remote` dipakai. Untuk pengembangan UI tanpa koneksi database, biarkan `EXPO_PUBLIC_DATA_MODE=local`.
->>>>>>> Stashed changes
 
 Setelah mengubah JSON di `src/content/`, jalankan `npm run validate:content` lalu `npm run seed:sql` untuk membuat ulang `supabase/seed.sql`, kemudian Run lagi di SQL Editor. Seed aman dijalankan berulang: data lama diperbarui, dan materi/soal yang dihapus dari JSON ikut terhapus di database.
 
