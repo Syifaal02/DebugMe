@@ -1,4 +1,4 @@
-  #!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * Upload konten src/content/*.json ke Supabase: `npm run seed:content`
  * Butuh env: EXPO_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY (JANGAN commit service key!).

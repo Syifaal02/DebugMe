@@ -1,7 +1,5 @@
 import { create } from 'zustand';
-
 import { authService, type AvatarImage } from '@/services/authService';
-import { authService, type SignUpResult } from '@/services/authService';
 import type { UserProfile } from '@/types/user';
 
 type Status = 'loading' | 'authenticated' | 'unauthenticated';
@@ -10,6 +8,7 @@ interface AuthState {
   status: Status;
   user: UserProfile | null;
   error: string | null;
+  /** Info non-error, mis. "cek email untuk verifikasi". */
   notice: string | null;
   init: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<boolean>;
@@ -38,30 +37,20 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   error: null,
   notice: null,
   init: async () => {
-    set({ error: null });
     try {
       const user = await authService.getCurrentUser();
       set({ user, status: user ? 'authenticated' : 'unauthenticated' });
     } catch (e) {
-      set({
-        user: null,
-        status: 'unauthenticated',
-        error: e instanceof Error ? e.message : 'Gagal memuat sesi akun.',
-      });
+      set({ user: null, status: 'unauthenticated', error: e instanceof Error ? e.message : 'Gagal memuat sesi akun.' });
     }
   },
   signIn: (email, password) => run(set, () => authService.signIn(email, password)),
-  signUp: (username, email, password) => run(set, () => authService.signUp(username, email, password)),
   signUp: async (username, email, password) => {
     set({ error: null, notice: null });
     try {
-      const result: SignUpResult = await authService.signUp(username, email, password);
+      const result = await authService.signUp(username, email, password);
       if (result.status === 'confirmation-required') {
-        set({
-          user: null,
-          status: 'unauthenticated',
-          notice: 'Akun berhasil dibuat. Verifikasi alamat email dari tautan yang kami kirim, lalu masuk.',
-        });
+        set({ notice: 'Akun berhasil dibuat. Buka tautan verifikasi di email kamu, lalu masuk.' });
         return false;
       }
       set({ user: result.user, status: 'authenticated' });
@@ -71,7 +60,6 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       return false;
     }
   },
-  signInAsGuest: () => run(set, () => authService.signInAsGuest()),
   resetPassword: async (email) => {
     set({ error: null, notice: null });
     try {

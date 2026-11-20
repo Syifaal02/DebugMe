@@ -89,4 +89,11 @@ CREATE POLICY "Baca lencana" ON public.lencana_pencapaian FOR SELECT USING (true
 CREATE POLICY "Progres milik sendiri" ON public.progres_pengguna FOR SELECT USING (auth.uid() = id_pengguna);
 CREATE POLICY "Pencapaian milik sendiri" ON public.pencapaian_pengguna FOR SELECT USING (auth.uid() = id_pengguna);
 
+CREATE OR REPLACE VIEW public.tantangan_soal_publik AS
+SELECT id_soal, id_level, tipe_soal, urutan_soal, konten
+FROM public.tantangan_soal;
+
+GRANT SELECT ON public.tantangan_soal_publik TO authenticated;
+REVOKE ALL ON public.tantangan_soal_publik FROM anon;
+
 COMMIT;

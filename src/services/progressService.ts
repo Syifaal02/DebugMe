@@ -1,25 +1,40 @@
-import { supabase } from '../lib/supabase';
+/**
+ * Sinkronisasi progres dengan Supabase (PIC: Backend 1).
+ * Mode local: tidak melakukan apa-apa — progres sudah tersimpan oleh store (MMKV).
+ * Mode remote: tarik data gamifikasi, heart & progres level dari server setelah login.
+ *
+ * TODO(Backend 1): antrean progres offline — simpan aksi yang gagal terkirim di MMKV
+ * (key `debugme.pendingQueue`) lalu kirim ulang saat koneksi kembali.
+ */
+import { DATA_MODE } from '@/lib/config';
+import { supabase } from '@/lib/supabase';
+import { useHeartStore } from '@/stores/heartStore';
+import { useProgressStore } from '@/stores/progressStore';
+import type { LevelProgress } from '@/types/user';
 
 export const progressService = {
-  /**
-   * 1. MENDAPATKAN PROSES / STATISTIK PENGGUNA
-   * Mengambil data total XP, sisa nyawa, dan rekor streak dari database.
-   */
-  async getUserProgress(userId: string) {
-    const { data: pengguna, error: errPengguna } = await supabase
-      .from('pengguna')
-      .select('sisa_nyawa')
-      .eq('id_pengguna', userId)
-      .single();
+  async pull(userId: string) {
+    if (DATA_MODE !== 'remote') return;
 
-    const { data: gamifikasi, error: errGamifikasi } = await supabase
-      .from('gamifikasi_pengguna')
-      .select('total_xp, streak_aktif_harian, rekor_streak_harian')
-      .eq('id_pengguna', userId)
-      .single();
+    const [{ data: g }, { data: user }, { data: rows }, { data: ach }] = await Promise.all([
+      supabase.from('gamifikasi_pengguna').select('*').eq('id_pengguna', userId).maybeSingle(),
+      supabase.from('pengguna').select('sisa_nyawa, waktu_nyawa_berkurang').eq('id_pengguna', userId).maybeSingle(),
+      supabase.from('progres_pengguna').select('*').eq('id_pengguna', userId),
+      supabase.from('pencapaian_pengguna').select('lencana_pencapaian(kode_lencana)').eq('id_pengguna', userId),
+    ]);
 
-    if (errPengguna || errGamifikasi) {
-      throw errPengguna || errGamifikasi;
+    if (user) useHeartStore.getState().setHearts(user.sisa_nyawa, user.waktu_nyawa_berkurang);
+
+    const levels: Record<number, LevelProgress> = {};
+    for (const r of rows ?? []) {
+      levels[r.id_level] = {
+        levelId: r.id_level,
+        completed: r.status_selesai,
+        solvedChallengeIds: r.soal_terjawab ?? [],
+        correctCount: r.jumlah_benar ?? 0,
+        wrongCount: r.jumlah_salah ?? 0,
+        completedAt: r.waktu_selesai,
+      };
     }
 
     useProgressStore.getState().hydrateFromServer({
@@ -34,59 +49,11 @@ export const progressService = {
         .map((a) => (a.lencana_pencapaian as unknown as { kode_lencana: string } | null)?.kode_lencana)
         .filter((x): x is string => Boolean(x)),
     });
-
-    return {
-      sisaNyawa: pengguna?.sisa_nyawa ?? 5,
-      totalXp: gamifikasi?.total_xp ?? 0,
-      streakAktif: gamifikasi?.streak_aktif_harian ?? 0,
-      rekorStreak: gamifikasi?.rekor_streak_harian ?? 0,
-    };
   },
 
-  /**
-   * 2. MENYIMPAN PROGRES JAWABAN SOAL
-   * Mencatat bahwa siswa telah berhasil menyelesaikan sebuah tantangan/soal tertentu.
-   */
-  async saveChallengeProgress(userId: string, levelId: string, soalId: string) {
-    const { data, error } = await supabase
-      .from('progres_pengguna')
-      .upsert(
-        {
-          id_pengguna: userId,
-          id_level: levelId,
-          id_soal: soalId,
-          status_selesai: true,
-          waktu_selesai: new Date().toISOString(),
-        },
-        { onConflict: 'id_pengguna, id_soal' }
-      );
-
-    if (error) throw error;
-    return data;
+  /** Hapus data lokal saat logout. */
+  clearLocal() {
+    useProgressStore.getState().reset();
+    useHeartStore.getState().reset();
   },
-
-  /**
-   * 3. MENAMBAH XP PENGGUNA
-   * Memperbarui akumulasi poin XP saat siswa berhasil menjawab tantangan.
-   */
-  async addXp(userId: string, tambahanXp: number) {
-    // Ambil XP saat ini terlebih dahulu
-    const { data: current, error: fetchError } = await supabase
-      .from('gamifikasi_pengguna')
-      .select('total_xp')
-      .eq('id_pengguna', userId)
-      .single();
-
-    if (fetchError) throw fetchError;
-
-    const xpBaru = (current?.total_xp ?? 0) + tambahanXp;
-
-    const { data, error } = await supabase
-      .from('gamifikasi_pengguna')
-      .update({ total_xp: xpBaru })
-      .eq('id_pengguna', userId);
-
-    if (error) throw error;
-    return data;
-  }
 };
