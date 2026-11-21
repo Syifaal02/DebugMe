@@ -10,12 +10,15 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@/constants/theme';
+import { useLobbyBgm } from '@/hooks/useLobbyBgm';
+import { authService } from '@/services/authService';
 import { progressService } from '@/services/progressService';
 import { useAuthStore } from '@/stores/authStore';
 import { useHeartStore } from '@/stores/heartStore';
@@ -31,6 +34,15 @@ export default function RootLayout() {
   const user = useAuthStore((s) => s.user);
   const signedIn = useAuthStore((s) => s.status === 'authenticated');
   const refreshHearts = useHeartStore((s) => s.refresh);
+  const segments = useSegments();
+
+  // Aktifkan musik latar saat sudah login & berada di lobby utama (bukan di halaman auth/splash atau kuis)
+  const topRoute = segments[0];
+  const isInLobby =
+    signedIn &&
+    (topRoute === '(tabs)' || topRoute === 'level' || topRoute === 'profile' || topRoute === 'streak');
+  useLobbyBgm(isInLobby);
+
   const [fontsLoaded, fontError] = useFonts({
     LilitaOne_400Regular,
     SpaceGrotesk_700Bold,
@@ -47,6 +59,22 @@ export default function RootLayout() {
     init();
     refreshHearts();
   }, [init, refreshHearts]);
+
+  useEffect(() => {
+    const processAuthUrl = async (url: string | null) => {
+      if (!url) return;
+      try {
+        await authService.handleAuthCallback(url);
+        await init();
+      } catch (err) {
+        console.warn('Auth callback error:', err);
+      }
+    };
+
+    Linking.getInitialURL().then(processAuthUrl);
+    const sub = Linking.addEventListener('url', ({ url }) => processAuthUrl(url));
+    return () => sub.remove();
+  }, [init]);
 
   useEffect(() => {
     if (user) progressService.pull(user.id).catch(console.warn);

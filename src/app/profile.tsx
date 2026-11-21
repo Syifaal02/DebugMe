@@ -2,7 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/ui/Screen';
@@ -18,10 +29,27 @@ import { useAuthStore } from '@/stores/authStore';
 import { useProgressStore } from '@/stores/progressStore';
 import type { AchievementDef } from '@/types/content';
 
-/** Profil Saya: foto profil (ketuk untuk ganti), total XP, heart, streak, level selesai, rekor, pencapaian. (PIC: Front End 2) */
+const STATUS_PRESETS = [
+  'Siswa SMK RPL • Pemula Percabangan',
+  'Pejuang Logika C',
+  'Calon Software Engineer',
+  'Mahasiswa Ilmu Komputer',
+];
+
+/** Profil Saya: foto profil, edit nama/username/sekolah/status/hobi, XP, heart, streak, pencapaian. (PIC: Front End 2) */
 export default function Profile() {
-  const { user, signOut, updateAvatar, error } = useAuthStore();
+  const { user, signOut, updateAvatar, updateProfile, error, clearError } = useAuthStore();
   const [uploading, setUploading] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  // State form edit profil
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [school, setSchool] = useState('');
+  const [statusText, setStatusText] = useState('');
+  const [hobby, setHobby] = useState('');
+
   const progress = useProgressStore();
   const { totalXp, bestStreak, achievements } = progress;
   const currentStreak = effectiveStreak(progress);
@@ -32,6 +60,29 @@ export default function Profile() {
   useEffect(() => {
     contentService.getAchievements().then(setDefs).catch(console.warn);
   }, []);
+
+  const openEditModal = () => {
+    clearError();
+    setFullName(user?.fullName ?? '');
+    setUsername(user?.username ?? '');
+    setSchool(user?.school ?? 'SMK RPL');
+    setStatusText(user?.status ?? 'Siswa SMK RPL • Pemula Percabangan');
+    setHobby(user?.hobby ?? '');
+    setEditOpen(true);
+  };
+
+  const handleSaveProfile = async () => {
+    setSaving(true);
+    const ok = await updateProfile({
+      fullName,
+      username,
+      school,
+      status: statusText,
+      hobby,
+    });
+    setSaving(false);
+    if (ok) setEditOpen(false);
+  };
 
   const logout = async () => {
     await signOut();
@@ -56,6 +107,9 @@ export default function Profile() {
   };
 
   const joined = user ? new Date(user.createdAt).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) : '';
+  const displayName = user?.fullName?.trim() || user?.username || 'Siswa';
+  const displaySchool = user?.school?.trim() || 'SMK RPL';
+  const displayStatus = user?.status?.trim() || 'Siswa SMK RPL • Pemula Percabangan';
 
   return (
     <Screen
@@ -67,9 +121,14 @@ export default function Profile() {
             <Ionicons name="arrow-back" size={26} color={colors.ink} />
           </Pressable>
           <Text className="font-body-bold text-xl text-ink">Profil Saya</Text>
-          <View className="h-11 w-11 items-center justify-center rounded-full bg-primary">
-            <Ionicons name="person-outline" size={20} color="#FFFFFF" />
-          </View>
+          <Pressable
+            onPress={openEditModal}
+            hitSlop={10}
+            accessibilityLabel="Edit Profil"
+            className="h-11 w-11 items-center justify-center rounded-full bg-primary"
+          >
+            <Ionicons name="create-outline" size={21} color="#FFFFFF" />
+          </Pressable>
         </View>
       }
     >
@@ -77,6 +136,7 @@ export default function Profile() {
       <View className="items-center overflow-hidden rounded-[32px] bg-surface-low px-5 pb-5 pt-6">
         <View className="absolute -right-10 -top-8 h-44 w-44 rounded-full bg-sky-tint" />
         <View className="absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-sun-pale" />
+
         <PressableScale onPress={pickAvatar} disabled={uploading} accessibilityLabel="Ganti foto profil">
           <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-sky-light bg-white">
             {user?.avatarUrl ? (
@@ -94,21 +154,53 @@ export default function Profile() {
             <Ionicons name="camera" size={16} color={colors.ink} />
           </View>
         </PressableScale>
+
         <Text className="mt-2 font-body-md text-xs text-ink-muted">Ketuk foto untuk mengganti</Text>
-        {error ? <Text className="mt-1 text-center font-body-md text-xs text-danger">{error}</Text> : null}
-        <Text className="mt-2 font-body-xb text-[28px] text-ink">{user?.username ?? 'Siswa'}</Text>
-        <View className="mt-1 flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1.5">
-          <Ionicons name="school" size={14} color={colors.primary} />
-          <Text className="font-body-sb text-[13px] text-ink-soft">
-            Siswa SMK RPL • Pemula Percabangan
-          </Text>
+        {error && !editOpen ? <Text className="mt-1 text-center font-body-md text-xs text-danger">{error}</Text> : null}
+
+        {/* Nama tampilan & @username */}
+        <Text className="mt-2 text-center font-body-xb text-[26px] text-ink">{displayName}</Text>
+        {user?.username ? (
+          <Text className="font-body-sb text-sm text-primary">@{user.username}</Text>
+        ) : null}
+
+        {/* Badge Sekolah & Status */}
+        <View className="mt-2.5 flex-row flex-wrap items-center justify-center gap-2">
+          <View className="flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1.5">
+            <Ionicons name="business-outline" size={14} color={colors.primary} />
+            <Text className="font-body-sb text-[13px] text-ink-soft">{displaySchool}</Text>
+          </View>
+
+          <View className="flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1.5">
+            <Ionicons name="school" size={14} color={colors.primary} />
+            <Text className="font-body-sb text-[13px] text-ink-soft">{displayStatus}</Text>
+          </View>
         </View>
-        {joined ? (
-          <View className="mt-2 flex-row items-center gap-1.5">
-            <Ionicons name="calendar-outline" size={14} color={colors.inkMuted} />
-            <Text className="font-body-md text-[13px] text-ink-muted">Belajar sejak {joined}</Text>
+
+        {/* Badge Hobi (jika diisi) */}
+        {user?.hobby?.trim() ? (
+          <View className="mt-2 flex-row items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5">
+            <Ionicons name="sparkles-outline" size={14} color={colors.flame} />
+            <Text className="font-body-md text-[13px] text-ink-soft">Hobi: {user.hobby.trim()}</Text>
           </View>
         ) : null}
+
+        {/* Tombol Edit Profil & Info bergabung */}
+        <View className="mt-3 flex-row items-center gap-3">
+          {joined ? (
+            <View className="flex-row items-center gap-1.5">
+              <Ionicons name="calendar-outline" size={14} color={colors.inkMuted} />
+              <Text className="font-body-md text-[13px] text-ink-muted">Sejak {joined}</Text>
+            </View>
+          ) : null}
+          <Pressable
+            onPress={openEditModal}
+            className="flex-row items-center gap-1 rounded-full bg-white px-3 py-1"
+          >
+            <Ionicons name="pencil" size={13} color={colors.primary} />
+            <Text className="font-body-bold text-xs text-primary">Edit Profil</Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* Statistik */}
@@ -165,6 +257,152 @@ export default function Profile() {
       </View>
 
       <Button title="Keluar" variant="ghost" icon="log-out-outline" onPress={logout} className="mt-6" />
+
+      {/* Modal Edit Profil */}
+      <Modal visible={editOpen} animationType="slide" transparent onRequestClose={() => setEditOpen(false)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1 justify-end bg-black/50"
+        >
+          <View className="max-h-[90%] rounded-t-[32px] bg-white px-5 pb-7 pt-5">
+            <View className="mb-4 flex-row items-center justify-between">
+              <Text className="font-body-bold text-xl text-ink">Edit Profil</Text>
+              <Pressable onPress={() => setEditOpen(false)} hitSlop={10}>
+                <Ionicons name="close" size={24} color={colors.inkMuted} />
+              </Pressable>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 12 }}>
+              {/* Ganti Foto di Modal */}
+              <View className="items-center">
+                <PressableScale onPress={pickAvatar} disabled={uploading}>
+                  <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-surface-low">
+                    {user?.avatarUrl ? (
+                      <Image source={{ uri: user.avatarUrl }} style={{ width: '100%', height: '100%' }} />
+                    ) : (
+                      <Ionicons name="person" size={36} color={colors.primary} />
+                    )}
+                    {uploading ? (
+                      <View className="absolute inset-0 items-center justify-center bg-black/40">
+                        <ActivityIndicator color="#FFFFFF" />
+                      </View>
+                    ) : null}
+                  </View>
+                </PressableScale>
+                <Pressable onPress={pickAvatar} disabled={uploading} className="mt-1.5">
+                  <Text className="font-body-bold text-xs text-primary">
+                    {uploading ? 'Mengunggah foto...' : 'Ubah Foto Profil'}
+                  </Text>
+                </Pressable>
+              </View>
+
+              {error ? (
+                <View className="rounded-2xl bg-danger-soft px-3.5 py-2.5">
+                  <Text className="font-body-md text-xs text-danger">{error}</Text>
+                </View>
+              ) : null}
+
+              {/* Nama Lengkap */}
+              <View>
+                <Text className="mb-1.5 font-body-sb text-xs text-ink-soft">Nama Tampilan</Text>
+                <TextInput
+                  value={fullName}
+                  onChangeText={setFullName}
+                  placeholder="Contoh: Muhammad Iqbal"
+                  placeholderTextColor={colors.inkFaint}
+                  className="rounded-2xl border border-surface-high bg-surface-low px-4 py-3 font-body-md text-sm text-ink"
+                />
+              </View>
+
+              {/* Username */}
+              <View>
+                <Text className="mb-1.5 font-body-sb text-xs text-ink-soft">Username</Text>
+                <TextInput
+                  value={username}
+                  onChangeText={(t) => setUsername(t.replace(/\s+/g, '').toLowerCase())}
+                  autoCapitalize="none"
+                  placeholder="contoh: iqbal_dev"
+                  placeholderTextColor={colors.inkFaint}
+                  className="rounded-2xl border border-surface-high bg-surface-low px-4 py-3 font-body-md text-sm text-ink"
+                />
+                <Text className="mt-1 font-body text-[11px] text-ink-muted">
+                  3–20 karakter (huruf kecil, angka, atau garis bawah _)
+                </Text>
+              </View>
+
+              {/* Asal Sekolah / Kampus */}
+              <View>
+                <Text className="mb-1.5 font-body-sb text-xs text-ink-soft">Sekolah / Kampus</Text>
+                <TextInput
+                  value={school}
+                  onChangeText={setSchool}
+                  placeholder="Contoh: SMKN 1 Bandung / UPI"
+                  placeholderTextColor={colors.inkFaint}
+                  className="rounded-2xl border border-surface-high bg-surface-low px-4 py-3 font-body-md text-sm text-ink"
+                />
+              </View>
+
+              {/* Status Belajar */}
+              <View>
+                <Text className="mb-1.5 font-body-sb text-xs text-ink-soft">Status / Tagline</Text>
+                <TextInput
+                  value={statusText}
+                  onChangeText={setStatusText}
+                  placeholder="Contoh: Siswa SMK RPL • Pemula Percabangan"
+                  placeholderTextColor={colors.inkFaint}
+                  className="rounded-2xl border border-surface-high bg-surface-low px-4 py-3 font-body-md text-sm text-ink"
+                />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2">
+                  <View className="flex-row gap-2">
+                    {STATUS_PRESETS.map((preset) => (
+                      <Pressable
+                        key={preset}
+                        onPress={() => setStatusText(preset)}
+                        className={`rounded-full px-3 py-1.5 ${
+                          statusText === preset ? 'bg-primary' : 'bg-surface-low'
+                        }`}
+                      >
+                        <Text
+                          className={`font-body-sb text-xs ${
+                            statusText === preset ? 'text-white' : 'text-ink-soft'
+                          }`}
+                        >
+                          {preset}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </ScrollView>
+              </View>
+
+              {/* Hobi */}
+              <View>
+                <Text className="mb-1.5 font-body-sb text-xs text-ink-soft">Hobi</Text>
+                <TextInput
+                  value={hobby}
+                  onChangeText={setHobby}
+                  placeholder="Contoh: Ngoding C, Main Game, Desain"
+                  placeholderTextColor={colors.inkFaint}
+                  className="rounded-2xl border border-surface-high bg-surface-low px-4 py-3 font-body-md text-sm text-ink"
+                />
+              </View>
+            </ScrollView>
+
+            <View className="mt-3 flex-row gap-3">
+              <View className="flex-1">
+                <Button title="Batal" variant="ghost" onPress={() => setEditOpen(false)} disabled={saving} />
+              </View>
+              <View className="flex-1">
+                <Button
+                  title={saving ? 'Menyimpan...' : 'Simpan'}
+                  onPress={handleSaveProfile}
+                  disabled={saving}
+                />
+              </View>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </Screen>
   );
 }

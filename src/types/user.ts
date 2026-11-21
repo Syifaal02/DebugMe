@@ -1,9 +1,14 @@
 export interface UserProfile {
   id: string;
   username: string;
-  email: string | null;
+  email: string;
   avatarUrl: string | null;
   createdAt: string;
+  // Field profil tambahan yang dapat diedit user
+  fullName?: string;
+  school?: string;
+  status?: string;
+  hobby?: string;
 }
 
 /** Tabel GAMIFIKASI_PENGGUNA */

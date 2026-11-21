@@ -82,10 +82,16 @@ async function evaluateLocal(levelId: number, challengeId: string, answer: Answe
 }
 
 async function evaluateRemote(levelId: number, challengeId: string, answer: Answer): Promise<EvaluateResult> {
+  console.log('[DebugMe] Mengirim ke check-answer:', JSON.stringify({ levelId, challengeId, answer }));
   const { data, error } = await supabase.functions.invoke<EvaluateResult>('check-answer', {
     body: { levelId, challengeId, answer },
   });
-  if (error || !data) throw new Error(error?.message ?? 'Gagal memeriksa jawaban');
+  if (error || !data) {
+    const detail = error && 'context' in error ? await (error.context as Response).text().catch(() => '') : '';
+    console.error('[DebugMe] Respons error check-answer:', error?.message, detail);
+    throw new Error(detail || error?.message || 'Gagal memeriksa jawaban');
+  }
+  console.log('[DebugMe] Respons dari check-answer:', JSON.stringify(data));
   return data;
 }
 
@@ -113,7 +119,11 @@ export const challengeService = {
         'complete-level',
         { body: { levelId } },
       );
-      if (error || !data) throw new Error(error?.message ?? 'Gagal menyimpan progres level');
+      if (error || !data) {
+        const detail = error && 'context' in error ? await (error.context as Response).text().catch(() => '') : '';
+        console.error('[DebugMe] Error complete-level:', error?.message, detail);
+        throw new Error(detail || error?.message || 'Gagal menyimpan progres level');
+      }
       progress.completeLevel(levelId, firstTime ? bonusXp : 0);
       progress.setGamification(data.totals);
       progress.unlockAchievements(data.newAchievements);

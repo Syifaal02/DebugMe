@@ -10,9 +10,19 @@ import {
   MAX_HEARTS,
   XP_PER_CHALLENGE,
 } from '@/constants/gamification';
-import { daysBetween, todayKey } from '@/lib/date';
+import { daysBetween } from '@/lib/date';
 import type { AchievementDef } from '@/types/content';
 import type { Gamification, LevelProgress } from '@/types/user';
+
+/** Kunci tanggal harian dalam zona waktu WIB (UTC+7), identik dengan _shared/rules.ts di server. */
+export function wibTodayKey(d = new Date()): string {
+  const wib = new Date(d.getTime() + 7 * 3600_000);
+  return wib.toISOString().slice(0, 10);
+}
+
+function normalizeDateKey(val: string | null | undefined): string {
+  return String(val ?? '').slice(0, 10);
+}
 
 export const initialGamification = (): Gamification => ({
   totalXp: 0,
@@ -50,8 +60,8 @@ export function applyWrongAnswer(g: Gamification, now = Date.now()): Gamificatio
 
 /** Tambah XP + XP harian (reset tiap hari baru). Streak TIDAK berubah di sini — lihat extendStreak. */
 export function applyXp(g: Gamification, xp: number, now = new Date()): Gamification {
-  const today = todayKey(now);
-  const dailyXp = g.lastActiveDate === today ? g.dailyXp : 0;
+  const today = wibTodayKey(now);
+  const dailyXp = normalizeDateKey(g.lastActiveDate) === today ? g.dailyXp : 0;
   return { ...g, totalXp: g.totalXp + xp, dailyXp: dailyXp + xp, lastActiveDate: today };
 }
 
@@ -62,8 +72,8 @@ export function applyXp(g: Gamification, xp: number, now = new Date()): Gamifica
  * - Lebih lama dari kemarin (ada hari yang terlewat) atau belum pernah → mulai lagi dari 1.
  */
 export function extendStreak(g: Gamification, now = new Date()): Gamification {
-  const today = todayKey(now);
-  const last = g.streakDate;
+  const today = wibTodayKey(now);
+  const last = normalizeDateKey(g.streakDate);
   if (last === today) return g;
   const currentStreak = last && daysBetween(last, today) === 1 ? effectiveStreak(g, now) + 1 : 1;
   return { ...g, currentStreak, bestStreak: Math.max(g.bestStreak, currentStreak), streakDate: today };
@@ -74,15 +84,19 @@ export function extendStreak(g: Gamification, now = new Date()): Gamification {
  * Melewatkan satu hari penuh → 0 (putus), walau angka lama masih tersimpan.
  * Data lama tanpa streakDate memakai lastActiveDate.
  */
-export function effectiveStreak(g: Pick<Gamification, 'currentStreak' | 'streakDate' | 'lastActiveDate'>, now = new Date()): number {
-  const last = g.streakDate === undefined ? g.lastActiveDate : g.streakDate;
+export function effectiveStreak(
+  g: Pick<Gamification, 'currentStreak' | 'streakDate' | 'lastActiveDate'>,
+  now = new Date(),
+): number {
+  const rawLast = g.streakDate === undefined ? g.lastActiveDate : g.streakDate;
+  const last = normalizeDateKey(rawLast);
   if (!last || g.currentStreak <= 0) return 0;
-  return daysBetween(last, todayKey(now)) <= 1 ? g.currentStreak : 0;
+  return daysBetween(last, wibTodayKey(now)) <= 1 ? g.currentStreak : 0;
 }
 
 /** Streak hari ini sudah aman (sudah menyelesaikan pelajaran hari ini)? Belum → api abu-abu. */
 export function streakDoneToday(g: Pick<Gamification, 'streakDate'>, now = new Date()): boolean {
-  return g.streakDate === todayKey(now);
+  return normalizeDateKey(g.streakDate) === wibTodayKey(now);
 }
 
 export function xpForChallenge(xp: number | null | undefined): number {
@@ -90,7 +104,7 @@ export function xpForChallenge(xp: number | null | undefined): number {
 }
 
 export function dailyTargetReached(g: Gamification): boolean {
-  return g.lastActiveDate === todayKey() && g.dailyXp >= DAILY_XP_TARGET;
+  return normalizeDateKey(g.lastActiveDate) === wibTodayKey() && g.dailyXp >= DAILY_XP_TARGET;
 }
 
 export function accuracy(p: Pick<LevelProgress, 'correctCount' | 'wrongCount'>): number {
@@ -126,4 +140,61 @@ export function checkAchievements(
       }
     })
     .map((d) => d.id);
+}
+
+/** Statistik terstruktur untuk layar Profil. */
+export function computeProfileStats(
+  g: Pick<Gamification, 'totalXp' | 'dailyXp' | 'currentStreak' | 'bestStreak' | 'lastActiveDate' | 'streakDate'>,
+  levels: Record<number, LevelProgress>,
+  totalLevelsCount: number,
+  unlockedAchievementsCount: number,
+) {
+  const allProgress = Object.values(levels);
+  const completedLevels = allProgress.filter((p) => p.completed).length;
+  const totalCorrect = allProgress.reduce((sum, p) => sum + p.correctCount, 0);
+  const totalWrong = allProgress.reduce((sum, p) => sum + p.wrongCount, 0);
+  const totalAttempts = totalCorrect + totalWrong;
+  const overallAccuracy = totalAttempts === 0 ? 0 : Math.round((totalCorrect / totalAttempts) * 100);
+  const todayXp = normalizeDateKey(g.lastActiveDate) === wibTodayKey() ? g.dailyXp : 0;
+
+  return {
+    totalXp: g.totalXp,
+    todayXp,
+    dailyTarget: DAILY_XP_TARGET,
+    dailyProgressPercent: Math.min(100, Math.round((todayXp / DAILY_XP_TARGET) * 100)),
+    dailyTargetReached: todayXp >= DAILY_XP_TARGET,
+    currentStreak: effectiveStreak(g),
+    bestStreak: g.bestStreak,
+    streakDoneToday: streakDoneToday(g),
+    completedLevels,
+    totalLevels: totalLevelsCount,
+    overallAccuracy,
+    totalCorrect,
+    totalWrong,
+    unlockedAchievementsCount,
+  };
+}
+
+/** Statistik terstruktur untuk layar Pelajaran Selesai (Complete). */
+export function computeLessonCompleteStats(
+  session: { xpGained: number; correct: number; wrong: number } | null,
+  g: Pick<Gamification, 'dailyXp' | 'lastActiveDate' | 'currentStreak' | 'streakDate'>,
+) {
+  const correct = session?.correct ?? 0;
+  const wrong = session?.wrong ?? 0;
+  const total = correct + wrong;
+  const sessionAccuracy = total === 0 ? 100 : Math.round((correct / total) * 100);
+  const todayXp = normalizeDateKey(g.lastActiveDate) === wibTodayKey() ? g.dailyXp : 0;
+
+  return {
+    xpGained: session?.xpGained ?? 0,
+    correct,
+    wrong,
+    accuracy: sessionAccuracy,
+    isPerfect: wrong === 0 && correct > 0,
+    todayXp,
+    dailyTarget: DAILY_XP_TARGET,
+    dailyTargetReached: todayXp >= DAILY_XP_TARGET,
+    currentStreak: effectiveStreak(g),
+  };
 }

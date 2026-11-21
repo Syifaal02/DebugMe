@@ -8,6 +8,7 @@
  */
 import { DATA_MODE } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
+import { wibTodayKey } from '@/services/gamificationRules';
 import { useHeartStore } from '@/stores/heartStore';
 import { useProgressStore } from '@/stores/progressStore';
 import type { LevelProgress } from '@/types/user';
@@ -37,13 +38,18 @@ export const progressService = {
       };
     }
 
+    const today = wibTodayKey();
+    const rawLastActive = g?.tanggal_aktif_terakhir ? String(g.tanggal_aktif_terakhir).slice(0, 10) : null;
+    const rawStreakDate = g?.tanggal_streak_terakhir ? String(g.tanggal_streak_terakhir).slice(0, 10) : null;
+    const dailyXp = rawLastActive === today ? Number(g?.xp_hari_ini ?? 0) : 0;
+
     useProgressStore.getState().hydrateFromServer({
-      totalXp: g?.total_xp ?? 0,
-      dailyXp: g?.xp_hari_ini ?? 0,
-      currentStreak: g?.streak_saat_ini ?? 0,
-      bestStreak: g?.rekor_streak_terbaik ?? 0,
-      lastActiveDate: g?.tanggal_aktif_terakhir ?? null,
-      streakDate: g?.tanggal_streak_terakhir ?? null,
+      totalXp: Number(g?.total_xp ?? 0),
+      dailyXp,
+      currentStreak: Number(g?.streak_saat_ini ?? 0),
+      bestStreak: Number(g?.rekor_streak_terbaik ?? 0),
+      lastActiveDate: rawLastActive,
+      streakDate: rawStreakDate,
       levels,
       achievements: (ach ?? [])
         .map((a) => (a.lencana_pencapaian as unknown as { kode_lencana: string } | null)?.kode_lencana)

@@ -41,7 +41,8 @@
         {
           "photosPermission": "DebugMe membutuhkan akses galeri untuk mengganti foto profil."
         }
-      ]
+      ],
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true

@@ -28,19 +28,34 @@ async function fetchRemoteModule(): Promise<Module> {
     .order('urutan_modul')
     .limit(1)
     .single();
-  if (error) throw error;
+  if (error) {
+    console.error('[DebugMe] Error modul_belajar:', error);
+    throw error;
+  }
 
-  const { data: lvls } = await supabase
+  const { data: lvls, error: errLvls } = await supabase
     .from('tingkatan_level')
     .select('*')
     .eq('id_modul', mod.id_modul)
     .order('urutan_level');
+  if (errLvls) {
+    console.error('[DebugMe] Error tingkatan_level:', errLvls);
+    throw errLvls;
+  }
   const levelIds = (lvls ?? []).map((l) => l.id_level);
 
-  const [{ data: mats }, { data: chals }] = await Promise.all([
+  const [{ data: mats, error: errMats }, { data: chals, error: errChals }] = await Promise.all([
     supabase.from('materi_microlearning').select('*').in('id_level', levelIds).order('urutan_materi'),
     supabase.from('tantangan_soal_publik').select('*').in('id_level', levelIds).order('urutan_soal'),
   ]);
+  if (errMats) {
+    console.error('[DebugMe] Error materi_microlearning:', errMats);
+    throw errMats;
+  }
+  if (errChals) {
+    console.error('[DebugMe] Error tantangan_soal_publik:', errChals);
+    throw errChals;
+  }
 
   const levels: Level[] = (lvls ?? []).map((l) => ({
     id: l.id_level,
