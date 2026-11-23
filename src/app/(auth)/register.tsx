@@ -1,20 +1,24 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Pressable, Text, View } from 'react-native';
 import { BrandHeader } from '@/components/ui/BrandHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { SoftBackground } from '@/components/ui/SoftBackground';
 import { TextField } from '@/components/ui/TextField';
+import { colors } from '@/constants/theme';
 import { useAuthStore } from '@/stores/authStore';
 
 /**
  * Registrasi: nama pengguna, email, kata sandi, konfirmasi kata sandi.
  * Jika konfirmasi email aktif, tampilkan input kode OTP 6 digit dari email.
+ * Dari layar kode bisa kembali ke formulir (isian tetap tersimpan) untuk memperbaiki email yang salah ketik.
  */
 export default function Register() {
-  const { signUp, verifyEmailOtp, resendSignUpOtp, pendingEmail, error, notice, clearError } = useAuthStore();
+  const { signUp, verifyEmailOtp, resendSignUpOtp, cancelPendingSignup, pendingEmail, error, notice, clearError } =
+    useAuthStore();
   const [form, setForm] = useState({ username: '', email: '', password: '', confirm: '' });
   const [otp, setOtp] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
@@ -53,15 +57,54 @@ export default function Register() {
     setResending(false);
   };
 
+  /** Kembali ke formulir daftar; nama, email & kata sandi masih terisi sehingga cukup perbaiki yang salah. */
+  const backToForm = () => {
+    setOtp('');
+    setLocalError(null);
+    cancelPendingSignup();
+  };
+
+  // Tombol kembali Android di layar kode → kembali ke formulir, bukan keluar dari halaman daftar
+  useEffect(() => {
+    if (!pendingEmail) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      backToForm();
+      return true;
+    });
+    return () => sub.remove();
+  });
+
   // Tampilan langkah 2: Input kode OTP 6 digit setelah email terkirim
   if (pendingEmail) {
     return (
       <Screen scroll background={<SoftBackground />}>
-        <BrandHeader
-          title="Verifikasi Email"
-          subtitle={`Masukkan kode 6 digit yang dikirim ke ${pendingEmail}`}
-        />
-        <Card className="mt-6 rounded-[28px] p-6">
+        <Pressable
+          onPress={backToForm}
+          hitSlop={10}
+          accessibilityLabel="Kembali ke formulir daftar"
+          className="mt-2 h-11 w-11 items-center justify-center rounded-full bg-white"
+        >
+          <Ionicons name="arrow-back" size={22} color={colors.ink} />
+        </Pressable>
+        <BrandHeader title="Verifikasi Email" subtitle="Masukkan kode 6 digit yang dikirim ke:" />
+
+        {/* email tujuan + tombol ubah (untuk email salah ketik) */}
+        <View className="mt-3 flex-row items-center self-center rounded-full bg-white py-1.5 pl-4 pr-1.5">
+          <Ionicons name="mail-outline" size={16} color={colors.primary} />
+          <Text className="ml-2 mr-3 shrink font-body-bold text-sm text-ink" numberOfLines={1}>
+            {pendingEmail}
+          </Text>
+          <Pressable
+            onPress={backToForm}
+            accessibilityLabel="Ubah email"
+            className="flex-row items-center gap-1 rounded-full bg-sky-tint px-3 py-1.5"
+          >
+            <Ionicons name="create-outline" size={14} color={colors.primary} />
+            <Text className="font-body-bold text-xs text-primary">Ubah</Text>
+          </Pressable>
+        </View>
+
+        <Card className="mt-5 rounded-[28px] p-6">
           <TextField
             label="Kode Verifikasi (6 Digit)"
             icon="keypad-outline"
@@ -90,7 +133,14 @@ export default function Register() {
           </View>
         </Card>
 
-        <Text className="text-base text-center mt-7 font-body-md text-ink">
+        <Pressable onPress={backToForm} className="mt-6 flex-row items-center justify-center gap-1.5">
+          <Ionicons name="alert-circle-outline" size={16} color={colors.inkSoft} />
+          <Text className="font-body-md text-sm text-ink-soft">
+            Email salah ketik? <Text className="font-body-bold text-primary">Perbaiki data daftar</Text>
+          </Text>
+        </Pressable>
+
+        <Text className="text-base text-center mt-5 font-body-md text-ink">
           Sudah terverifikasi?{'  '}
           <Link href="/(auth)/login" className="font-body-bold text-primary">
             Masuk ↗

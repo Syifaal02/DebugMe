@@ -27,6 +27,8 @@ interface AuthState {
     hobby?: string;
   }) => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** Kembali dari layar kode verifikasi ke formulir daftar (mis. email salah ketik). */
+  cancelPendingSignup: () => void;
   clearError: () => void;
 }
 
@@ -113,5 +115,6 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     await authService.signOut();
     set({ user: null, status: 'unauthenticated', error: null, notice: null, pendingEmail: null });
   },
+  cancelPendingSignup: () => set({ pendingEmail: null, error: null, notice: null }),
   clearError: () => set({ error: null, notice: null }),
 }));

@@ -200,6 +200,8 @@ const remote = {
     });
     if (error) throw new Error(error.message);
     if (!data.user) throw new Error('Registrasi gagal. Coba lagi.');
+    // Supabase tidak memberi error untuk email yang sudah terverifikasi, tapi identities-nya kosong
+    if (data.user.identities?.length === 0) throw new Error('Email sudah terdaftar. Silakan masuk.');
     if (!data.session) return { status: 'confirmation-required' } as SignUpResult;
     return { status: 'signed-in', user: await loadProfile(data.user.id, email) } as SignUpResult;
   },
