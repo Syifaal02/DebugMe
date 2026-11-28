@@ -124,6 +124,13 @@ const local = {
   async resetPassword(email: string) {
     validateEmail(email);
   },
+  async verifyRecoveryOtp(email: string, _token: string) {
+    const account = localAccounts()[email.toLowerCase()];
+    if (!account) throw new Error('Akun tidak ditemukan.');
+  },
+  async updatePassword(newPassword: string) {
+    validatePassword(newPassword);
+  },
   async handleAuthCallback(_url: string) {
     // Tidak diperlukan di mode local
   },
@@ -189,7 +196,7 @@ const remote = {
   async signUp(username: string, email: string, password: string) {
     validateEmail(email);
     validatePassword(password);
-    const redirectUrl = Linking.createURL('auth/callback');
+    const redirectUrl = Linking.createURL('callback');
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -207,9 +214,24 @@ const remote = {
   },
   async resetPassword(email: string) {
     validateEmail(email);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: Linking.createURL('auth/callback'),
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) throw new Error(error.message);
+  },
+  async verifyRecoveryOtp(email: string, token: string) {
+    validateEmail(email);
+    const cleanToken = token.trim();
+    if (cleanToken.length < 6) throw new Error('Masukkan kode verifikasi 6 digit.');
+
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token: cleanToken,
+      type: 'recovery',
     });
+    if (error) throw new Error('Kode verifikasi salah atau sudah kedaluwarsa.');
+  },
+  async updatePassword(newPassword: string) {
+    validatePassword(newPassword);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) throw new Error(error.message);
   },
   async handleAuthCallback(url: string) {

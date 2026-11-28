@@ -11,32 +11,27 @@ import {
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
-import { Stack, useSegments } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@/constants/theme';
 import { useLobbyBgm } from '@/hooks/useLobbyBgm';
+import { supabase } from '@/lib/supabase';
 import { authService } from '@/services/authService';
 import { progressService } from '@/services/progressService';
 import { useAuthStore } from '@/stores/authStore';
 import { useHeartStore } from '@/stores/heartStore';
 
-/**
- * Root navigator (Stack). Struktur rute = user flow di proposal:
- *   index (Splash) → (auth) login/registrasi → (tabs) Home/Materi/Progress
- *   → level/[id] (pop-up detail) → lesson/[id]/learn → challenge → complete → streak
- * Semua isi app ada di dalam Stack.Protected: hanya bisa dibuka setelah daftar & login.
- */
 export default function RootLayout() {
   const init = useAuthStore((s) => s.init);
   const user = useAuthStore((s) => s.user);
   const signedIn = useAuthStore((s) => s.status === 'authenticated');
   const refreshHearts = useHeartStore((s) => s.refresh);
+  const router = useRouter();
   const segments = useSegments();
 
-  // Aktifkan musik latar saat sudah login & berada di lobby utama (bukan di halaman auth/splash atau kuis)
   const topRoute = segments[0];
   const isInLobby =
     signedIn &&
@@ -66,6 +61,9 @@ export default function RootLayout() {
       try {
         await authService.handleAuthCallback(url);
         await init();
+        if (url.includes('type=recovery')) {
+          router.replace('/reset-password');
+        }
       } catch (err) {
         console.warn('Auth callback error:', err);
       }
@@ -74,7 +72,19 @@ export default function RootLayout() {
     Linking.getInitialURL().then(processAuthUrl);
     const sub = Linking.addEventListener('url', ({ url }) => processAuthUrl(url));
     return () => sub.remove();
-  }, [init]);
+  }, [init, router]);
+
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        router.replace('/reset-password');
+      }
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [router]);
 
   useEffect(() => {
     if (user) progressService.pull(user.id).catch(console.warn);
@@ -91,6 +101,7 @@ export default function RootLayout() {
           <Stack.Screen name="(auth)" />
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="reset-password" options={{ gestureEnabled: false }} />
             <Stack.Screen
               name="level/[levelId]"
               options={{ presentation: 'transparentModal', animation: 'fade' }}

@@ -1,10 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useAudioPlayer } from 'expo-audio';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
+  FadeIn,
+  FadeInDown,
+  FadeOut,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -40,14 +44,34 @@ const BASE_W = 390;
 const BASE_H = 844;
 const ease = Easing.inOut(Easing.ease);
 
-/** Splash Screen / Home Load. Responsif terhadap ukuran layar + interaktif. Lalu: sudah punya akun? → Home : Login. */
+/**
+ * Splash Screen / Home Load:
+ * 1. Intro Gelap 1: DebugMe — "Kuasai logika coding lewat tantangan seru!" (Fade In -> Fade Out)
+ * 2. Intro Gelap 2: "Made With Love & Dedication" (Fade In -> Fade Out)
+ * 3. Layar Utama Maskot Kucing Interaktif -> Login / Home
+ */
 export default function Splash() {
   const status = useAuthStore((s) => s.status);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+
+  // Tahap intro:
+  // 0 = DebugMe + "Kuasai logika coding lewat tantangan seru!"
+  // 1 = Jeda singkat saat fade-out slide 1
+  // 2 = "Made With Love & Dedication"
+  // 3 = Selesai intro -> masuk layar kucing
+  const [introPhase, setIntroPhase] = useState<0 | 1 | 2 | 3>(0);
+
   const [value, setValue] = useState(0);
   const [bubble, setBubble] = useState(0);
   const [cond, setCond] = useState<boolean | null>(null); // null = belum diketuk → "{ if ? else }"
+
+  // Dua audio player berbeda: ketuk (tap) dan geser (swipe) memakai expo-audio
+  const tapPlayer = useAudioPlayer(require('../../assets/sounds/meow.mp3'));
+  const swipePlayer = useAudioPlayer(require('../../assets/sounds/meow-swipe.mp3'));
+
+  // Ref timer untuk membatasi durasi suara meow-swipe maksimal 2 detik
+  const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Skala: ikut lebar layar, dibatasi tinggi (layar pendek) dan dibatasi maksimum (tablet/desktop).
   const s = Math.min(width / BASE_W, (height / BASE_H) * 1.1, 1.6);
@@ -56,19 +80,88 @@ export default function Splash() {
   const bottom = Math.max(insets.bottom, 16);
   const cx = width / 2;
 
-  // Progress palsu 0 → 100%, ditahan di 90% sampai status auth selesai dimuat.
+  const stopSwipeSound = useCallback(() => {
+    if (swipeTimerRef.current) {
+      clearTimeout(swipeTimerRef.current);
+      swipeTimerRef.current = null;
+    }
+    try {
+      swipePlayer.pause();
+      swipePlayer.seekTo(0);
+    } catch {
+      // Abaikan jika player belum aktif
+    }
+  }, [swipePlayer]);
+
+  const playTapSound = useCallback(() => {
+    // Hentikan & timpa suara geser jika masih berbunyi (< 2 detik)
+    stopSwipeSound();
+
+    try {
+      tapPlayer.seekTo(0);
+      tapPlayer.play();
+    } catch (err) {
+      console.warn('Gagal memutar suara ketuk:', err);
+    }
+  }, [stopSwipeSound, tapPlayer]);
+
+  const playSwipeSound = useCallback(() => {
+    // Reset timer lama jika digeser berulang kali
+    stopSwipeSound();
+
+    try {
+      swipePlayer.seekTo(0);
+      swipePlayer.play();
+
+      // Hentikan otomatis tepat setelah 2 detik (2000 ms)
+      swipeTimerRef.current = setTimeout(() => {
+        stopSwipeSound();
+      }, 2000);
+    } catch (err) {
+      console.warn('Gagal memutar suara geser:', err);
+    }
+  }, [stopSwipeSound, swipePlayer]);
+
+  // Bersihkan timer saat komponen dilepas
   useEffect(() => {
+    return () => {
+      if (swipeTimerRef.current) {
+        clearTimeout(swipeTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Timeline Intro Gelap:
+  // 0ms     : Muncul "DebugMe" + "Kuasai logika coding lewat tantangan seru!"
+  // 2200ms  : Fade out slide 1
+  // 2700ms  : Muncul "Made With Love & Dedication"
+  // 4700ms  : Masuk ke layar utama kucing
+  useEffect(() => {
+    const t1 = setTimeout(() => setIntroPhase(1), 2200);
+    const t2 = setTimeout(() => setIntroPhase(2), 2700);
+    const t3 = setTimeout(() => setIntroPhase(3), 4700);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, []);
+
+  // Progress palsu 0 → 100% mulai berjalan setelah intro selesai
+  useEffect(() => {
+    if (introPhase < 3) return;
     const timer = setInterval(() => {
       setValue((v) => Math.min(status === 'loading' ? 90 : 100, v + Math.ceil(Math.random() * 6)));
     }, 90);
     return () => clearInterval(timer);
-  }, [status]);
+  }, [status, introPhase]);
 
   const ready = status !== 'loading';
   const statusText = STEPS.filter(([at]) => value >= at).pop()![1];
 
   const start = () => {
     if (!ready) return;
+    stopSwipeSound();
     router.replace(status === 'authenticated' ? '/(tabs)' : '/(auth)/login');
   };
 
@@ -99,6 +192,7 @@ export default function Splash() {
   }, [value, fill]);
 
   const poke = () => {
+    playTapSound();
     jump.set(
       withSequence(
         withTiming(-28 * s, { duration: 140 }),
@@ -116,10 +210,13 @@ export default function Splash() {
     setBubble((b) => (b + 1) % BUBBLES.length);
   };
 
-  // Maskot: ketuk = lompat & ganti kalimat, seret = ikut jari lalu kembali memantul.
+  // Maskot: ketuk = lompat, suara ketuk & ganti kalimat; seret = suara geser (maks 2 detik), ikut jari lalu kembali memantul.
   const tap = Gesture.Tap().runOnJS(true).onEnd(poke);
   const pan = Gesture.Pan()
     .runOnJS(true)
+    .onStart(() => {
+      playSwipeSound();
+    })
     .onChange((e) => {
       dragX.set(e.translationX * 0.35);
       dragY.set(e.translationY * 0.35);
@@ -156,8 +253,78 @@ export default function Splash() {
   const fs = (n: number) => n * s; // ukuran font
   const codeLabel = cond === null ? '{ if ? else }' : cond ? '{ if ✓ else }' : '{ if else ✓ }';
 
+  // FASE 1: Layar Intro Gelap (Slide 1 & Slide 2)
+  if (introPhase < 3) {
+    return (
+      <Animated.View
+        exiting={FadeOut.duration(500)}
+        className="flex-1 items-center justify-center bg-[#0B1120] px-8"
+      >
+        {/* Slide 1: DebugMe + Tagline */}
+        {introPhase === 0 && (
+          <Animated.View
+            entering={FadeInDown.duration(650)}
+            exiting={FadeOut.duration(450)}
+            className="items-center"
+          >
+            <Text
+              className="text-white font-display"
+              style={{
+                fontSize: fs(56),
+                lineHeight: fs(68),
+                textShadowColor: 'rgba(56, 189, 248, 0.35)',
+                textShadowOffset: { width: 0, height: 4 },
+                textShadowRadius: 20,
+              }}
+            >
+              Debug<Text className="text-sun">Me</Text>
+            </Text>
+
+            <View
+              className="h-1 my-4 rounded-full w-14 bg-sun/80"
+            />
+
+            <Text
+              className="text-center font-heading text-slate-200"
+              style={{
+                fontSize: fs(18),
+                lineHeight: fs(26),
+                maxWidth: 310 * s,
+              }}
+            >
+              “Kuasai logika coding lewat tantangan seru!”
+            </Text>
+          </Animated.View>
+        )}
+
+        {/* Slide 2: Made With Love & Dedication */}
+        {introPhase === 2 && (
+          <Animated.View
+            entering={FadeIn.duration(650)}
+            exiting={FadeOut.duration(450)}
+            className="items-center"
+          >
+            <Text
+              className="tracking-wider text-center font-heading text-slate-300"
+              style={{
+                fontSize: fs(17),
+                lineHeight: fs(26),
+              }}
+            >
+              Made With{' '}
+              <Text className="text-rose-400">Love</Text>
+              {' & '}
+              <Text className="text-sun">Dedication</Text>
+            </Text>
+          </Animated.View>
+        )}
+      </Animated.View>
+    );
+  }
+
+  // FASE 2: Halaman Utama Kucing Interaktif ("Ketuk untuk Memulai")
   return (
-    <View className="flex-1 overflow-hidden bg-sky">
+    <Animated.View entering={FadeIn.duration(550)} className="flex-1 overflow-hidden bg-sky">
       {/* Maskot — area sentuh terpisah agar bisa diketuk & diseret */}
       <GestureDetector gesture={mascotGesture}>
         <Animated.View
@@ -176,7 +343,7 @@ export default function Splash() {
           <Animated.Image
             source={require('../../assets/images/mascot.png')}
             resizeMode="contain"
-            accessibilityLabel="Maskot DebugMe, ketuk untuk menyapa"
+            accessibilityLabel="Maskot DebugMe, ketuk atau geser untuk mendengar suara kucing"
             style={{ width: '100%', height: '100%' }}
           />
           {/* gambar 'contain' (363×512) berada di tengah kotak persegi → kelopak mata mengikuti area gambar */}
@@ -201,7 +368,7 @@ export default function Splash() {
         style={{ left: -40, right: -40, top: top + 20 * sv }}
       >
         <Text
-          className="font-display text-white"
+          className="text-white font-display"
           style={{
             fontSize: fs(96),
             lineHeight: fs(110),
@@ -217,7 +384,7 @@ export default function Splash() {
       {/* Balon kata */}
       <Pressable
         onPress={poke}
-        className="absolute items-center justify-center rounded-xl border border-white/60 bg-white/40"
+        className="absolute items-center justify-center border rounded-xl border-white/60 bg-white/40"
         style={{
           left: cx - 182 * s,
           top: top + 160 * sv,
@@ -238,7 +405,7 @@ export default function Splash() {
           {BUBBLES[bubble]}
         </Text>
         <View
-          className="absolute left-0 h-0 w-0"
+          className="absolute left-0 w-0 h-0"
           style={{
             bottom: -12 * s,
             borderTopWidth: 12 * s,
@@ -315,7 +482,7 @@ export default function Splash() {
             }}
           >
             <Text
-              className="font-heading tracking-wide text-sky-ink"
+              className="tracking-wide font-heading text-sky-ink"
               style={{ fontSize: Math.max(18, fs(20)) }}
             >
               Ketuk untuk Memulai
@@ -351,6 +518,6 @@ export default function Splash() {
           </View>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
