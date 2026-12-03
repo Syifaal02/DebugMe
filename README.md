@@ -3,7 +3,7 @@
 Aplikasi mobile pembelajaran **struktur percabangan bahasa C** berbasis microlearning & gamifikasi untuk siswa SMK PPLG Fase E.
 Tugas Kelompok 2 — IK300 Mobile Programming, Pendidikan Ilmu Komputer 5A, UPI.
 
-**Stack:** React Native (Expo SDK 57 + TypeScript) · Expo Router (Stack & Tabs) · NativeWind · Reanimated & Lottie · Zustand · MMKV & SecureStore · Supabase (Auth, PostgreSQL + RLS, Edge Functions, Storage) · EAS
+**Stack:** React Native (Expo SDK 58 + TypeScript) · Expo Router (Stack & Tabs) · NativeWind · Reanimated & Lottie · Zustand · MMKV & SecureStore · Supabase (Auth, PostgreSQL + RLS, Edge Functions, Storage) · EAS
 
 ---
 

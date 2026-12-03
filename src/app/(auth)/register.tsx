@@ -33,6 +33,9 @@ export default function Register() {
 
   const submit = async () => {
     if (!form.username.trim()) return setLocalError('Nama pengguna wajib diisi.');
+    // Aturan sama dengan Edit Profil (authService.validateUsername)
+    if (!/^[a-z0-9_]{3,20}$/.test(form.username))
+      return setLocalError('Username harus 3–20 karakter (huruf kecil, angka, atau underscore _).');
     if (form.password !== form.confirm) return setLocalError('Konfirmasi kata sandi tidak sama.');
     setLoading(true);
     const ok = await signUp(form.username.trim(), form.email.trim(), form.password);
@@ -154,7 +157,15 @@ export default function Register() {
     <Screen scroll background={<SoftBackground />}>
       <BrandHeader title="Buat Akun Baru" subtitle="Mulai petualangan percabanganmu." />
       <Card className="mt-6 rounded-[28px] p-6">
-        <TextField label="Nama Pengguna" icon="person-outline" placeholder="Bagas Adi" autoCapitalize="words" value={form.username} onChangeText={set('username')} />
+        <TextField
+          label="Nama Pengguna"
+          icon="person-outline"
+          placeholder="contoh: bagas_adi"
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={form.username}
+          onChangeText={(t) => set('username')(t.replace(/\s+/g, '').toLowerCase())}
+        />
         <TextField label="Email" icon="at" keyboardType="email-address" placeholder="nama@smk.sch.id" value={form.email} onChangeText={set('email')} />
         <TextField label="Kata Sandi" icon="lock-closed-outline" secure placeholder="Minimal 6 karakter" value={form.password} onChangeText={set('password')} />
         <TextField label="Konfirmasi Kata Sandi" icon="lock-closed-outline" secure placeholder="Ulangi kata sandi" value={form.confirm} onChangeText={set('confirm')} />

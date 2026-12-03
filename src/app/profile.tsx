@@ -25,6 +25,7 @@ import { formatCountdown } from '@/lib/date';
 import { contentService } from '@/services/contentService';
 import { effectiveStreak } from '@/services/gamificationRules';
 import { progressService } from '@/services/progressService';
+import { useAudioStore } from '@/stores/audioStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useProgressStore } from '@/stores/progressStore';
 import type { AchievementDef } from '@/types/content';
@@ -39,6 +40,8 @@ const STATUS_PRESETS = [
 /** Profil Saya: foto profil, edit nama/username/sekolah/status/hobi, XP, heart, streak, pencapaian. (PIC: Front End 2) */
 export default function Profile() {
   const { user, signOut, updateAvatar, updateProfile, error, clearError } = useAuthStore();
+  const isMuted = useAudioStore((s) => s.isMuted);
+  const toggleMute = useAudioStore((s) => s.toggleMute);
   const [uploading, setUploading] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -117,18 +120,30 @@ export default function Profile() {
       className="pt-5"
       header={
         <View className="flex-row items-center justify-between border-b border-surface-low px-5 py-3">
-          <Pressable onPress={() => router.back()} hitSlop={10} className="w-11">
+          <Pressable onPress={() => router.back()} hitSlop={10} className="w-[96px]">
             <Ionicons name="arrow-back" size={26} color={colors.ink} />
           </Pressable>
           <Text className="font-body-bold text-xl text-ink">Profil Saya</Text>
-          <Pressable
-            onPress={openEditModal}
-            hitSlop={10}
-            accessibilityLabel="Edit Profil"
-            className="h-11 w-11 items-center justify-center rounded-full bg-primary"
-          >
-            <Ionicons name="create-outline" size={21} color="#FFFFFF" />
-          </Pressable>
+          <View className="w-[96px] flex-row justify-end gap-2">
+            <Pressable
+              onPress={toggleMute}
+              hitSlop={6}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: !isMuted }}
+              accessibilityLabel={isMuted ? 'Nyalakan musik latar' : 'Bisukan musik latar'}
+              className="h-11 w-11 items-center justify-center rounded-full bg-surface-low"
+            >
+              <Ionicons name={isMuted ? 'volume-mute' : 'volume-high'} size={21} color={colors.primary} />
+            </Pressable>
+            <Pressable
+              onPress={openEditModal}
+              hitSlop={6}
+              accessibilityLabel="Edit Profil"
+              className="h-11 w-11 items-center justify-center rounded-full bg-primary"
+            >
+              <Ionicons name="create-outline" size={21} color="#FFFFFF" />
+            </Pressable>
+          </View>
         </View>
       }
     >
