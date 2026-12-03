@@ -8,6 +8,8 @@ import {
   DAILY_XP_TARGET,
   HEART_REFILL_MS,
   MAX_HEARTS,
+  STREAK_CHALLENGE_DAYS,
+  STREAK_CHALLENGE_XP,
   XP_PER_CHALLENGE,
 } from '@/constants/gamification';
 import { daysBetween } from '@/lib/date';
@@ -77,6 +79,18 @@ export function extendStreak(g: Gamification, now = new Date()): Gamification {
   if (last === today) return g;
   const currentStreak = last && daysBetween(last, today) === 1 ? effectiveStreak(g, now) + 1 : 1;
   return { ...g, currentStreak, bestStreak: Math.max(g.bestStreak, currentStreak), streakDate: today };
+}
+
+/**
+ * Bonus Tantangan 5 Hari: +200 XP tepat saat streak baru saja diperpanjang menjadi 5 hari.
+ * `before` = data sebelum extendStreak, `after` = sesudahnya. Identik dengan _shared/rules.ts.
+ */
+export function streakChallengeBonus(
+  before: Pick<Gamification, 'streakDate'>,
+  after: Pick<Gamification, 'streakDate' | 'currentStreak'>,
+): number {
+  const extendedNow = normalizeDateKey(after.streakDate) !== normalizeDateKey(before.streakDate);
+  return extendedNow && after.currentStreak === STREAK_CHALLENGE_DAYS ? STREAK_CHALLENGE_XP : 0;
 }
 
 /**

@@ -66,6 +66,12 @@ export default function Login() {
             Daftar Sekarang ↗
           </Link>
         </Text>
+
+        <Text className="mt-4 text-center font-body-md text-sm text-ink-soft">
+          <Link href="/about" className="font-body-bold text-primary">
+            Tentang DebugMe
+          </Link>
+        </Text>
       </KeyboardAvoidingView>
     </Screen>
   );

@@ -16,8 +16,15 @@ import {
   checkAchievements,
   extendStreak,
   resolveHearts,
+  streakChallengeBonus,
   xpForChallenge,
 } from './gamificationRules';
+
+/** Tambahkan XP bonus streak ke statistik sesi (layar Pelajaran Selesai). */
+function addSessionXp(xp: number) {
+  if (!xp) return;
+  useProgressStore.setState((s) => ({ session: s.session ? { ...s.session, xpGained: s.session.xpGained + xp } : s.session }));
+}
 
 export type Answer = string | string[];
 
@@ -115,7 +122,11 @@ export const challengeService = {
     const progress = useProgressStore.getState();
     const firstTime = !progress.levels[levelId]?.completed;
     if (DATA_MODE === 'remote') {
-      const { data, error } = await supabase.functions.invoke<{ totals: EvaluateResult['totals']; newAchievements: string[] }>(
+      const { data, error } = await supabase.functions.invoke<{
+        totals: EvaluateResult['totals'];
+        newAchievements: string[];
+        streakBonusXp?: number;
+      }>(
         'complete-level',
         { body: { levelId } },
       );
@@ -125,6 +136,7 @@ export const challengeService = {
         throw new Error(detail || error?.message || 'Gagal menyimpan progres level');
       }
       progress.completeLevel(levelId, firstTime ? bonusXp : 0);
+      addSessionXp(data.streakBonusXp ?? 0);
       progress.setGamification(data.totals);
       progress.unlockAchievements(data.newAchievements);
       return data.newAchievements;
@@ -134,7 +146,12 @@ export const challengeService = {
     // bonus XP hanya sekali, tetapi menyelesaikan pelajaran (termasuk mengulang) selalu memperpanjang streak
     let g = currentGamification();
     if (firstTime) g = applyXp(g, bonusXp);
+    const beforeStreak = g;
     g = extendStreak(g);
+    // Tantangan 5 Hari: +200 XP saat streak mencapai 5 hari
+    const streakBonus = streakChallengeBonus(beforeStreak, g);
+    if (streakBonus) g = applyXp(g, streakBonus);
+    addSessionXp(streakBonus);
     progress.setGamification({
       totalXp: g.totalXp,
       dailyXp: g.dailyXp,

@@ -1,11 +1,12 @@
 // Tandai level selesai, beri bonus XP (sekali), perpanjang streak, cek achievement.
-// Body: { levelId: number }  →  { totals, newAchievements: string[] }
+// Body: { levelId: number }  →  { totals, newAchievements: string[], streakBonusXp: number }
 import { admin, corsHeaders, getUser, json } from '../_shared/client.ts';
 import {
   applyXp,
   DAILY_XP_TARGET,
   DEFAULT_LEVEL_BONUS_XP,
   extendStreak,
+  streakChallengeBonus,
   todayKey,
   toTotals,
   type GamRow,
@@ -44,7 +45,11 @@ Deno.serve(async (req) => {
     if (!prog?.status_selesai) {
       gam = applyXp(gam, level.hadiah_xp ?? DEFAULT_LEVEL_BONUS_XP);
     }
+    const prevStreakDate = gam.tanggal_streak_terakhir;
     gam = extendStreak(gam);
+    // Tantangan 5 Hari: +200 XP saat streak mencapai 5 hari
+    const streakBonusXp = streakChallengeBonus(prevStreakDate, gam);
+    if (streakBonusXp) gam = applyXp(gam, streakBonusXp);
 
     const { error: errGam } = await admin.from('gamifikasi_pengguna').upsert(
       {
@@ -123,7 +128,7 @@ Deno.serve(async (req) => {
       if (errAch) console.error('Error insert pencapaian_pengguna:', errAch);
     }
 
-    return json({ totals: toTotals(gam), newAchievements: earned.map((a) => a.kode_lencana) });
+    return json({ totals: toTotals(gam), newAchievements: earned.map((a) => a.kode_lencana), streakBonusXp });
   } catch (err) {
     console.error('Unhandled error complete-level:', err);
     return json({ error: err instanceof Error ? err.message : String(err) }, 500);

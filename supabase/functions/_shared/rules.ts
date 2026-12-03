@@ -5,6 +5,8 @@ export const HEART_REFILL_MS = 5 * 60 * 1000;
 export const XP_PER_CHALLENGE = 10;
 export const DAILY_XP_TARGET = 50;
 export const DEFAULT_LEVEL_BONUS_XP = 20;
+export const STREAK_CHALLENGE_DAYS = 5;
+export const STREAK_CHALLENGE_XP = 200;
 
 export function todayKey(d = new Date()) {
   // Zona waktu siswa: WIB (UTC+7)
@@ -65,6 +67,13 @@ export function extendStreak(g: GamRow): GamRow {
     rekor_streak_terbaik: Math.max(Number(g.rekor_streak_terbaik ?? 0), streak),
     tanggal_streak_terakhir: today,
   };
+}
+
+/** Bonus Tantangan 5 Hari: +200 XP tepat saat streak baru diperpanjang menjadi 5 hari. */
+export function streakChallengeBonus(prevStreakDate: string | null, g: GamRow): number {
+  const before = String(prevStreakDate ?? '').slice(0, 10);
+  const after = String(g.tanggal_streak_terakhir ?? '').slice(0, 10);
+  return after !== before && Number(g.streak_saat_ini) === STREAK_CHALLENGE_DAYS ? STREAK_CHALLENGE_XP : 0;
 }
 
 export const toTotals = (g: GamRow) => {

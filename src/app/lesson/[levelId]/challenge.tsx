@@ -47,6 +47,9 @@ export default function ChallengeScreen() {
   const [result, setResult] = useState<EvaluateResult | null>(null);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Gagal menyimpan penyelesaian level (mis. koneksi putus di soal terakhir) → tampilkan tombol simpan ulang. */
+  const [finishError, setFinishError] = useState<string | null>(null);
+  const [finishing, setFinishing] = useState(false);
 
   if (loading || !level) return <ActivityIndicator className="flex-1 bg-surface" color={colors.primary} />;
   const c = challenges[index];
@@ -56,7 +59,16 @@ export default function ChallengeScreen() {
     const before = useProgressStore.getState();
     const fromStreak = effectiveStreak(before);
     const extendedBefore = before.streakDate === todayKey();
-    await challengeService.completeLevel(level.id, level.xpBonus);
+    setFinishing(true);
+    setFinishError(null);
+    try {
+      await challengeService.completeLevel(level.id, level.xpBonus);
+    } catch (e) {
+      setFinishError(e instanceof Error ? e.message : 'Gagal menyimpan progres level.');
+      setFinishing(false);
+      return;
+    }
+    setFinishing(false);
     const extendedNow = !extendedBefore && useProgressStore.getState().streakDate === todayKey();
     router.replace({
       pathname: '/lesson/[levelId]/complete',
@@ -102,8 +114,26 @@ export default function ChallengeScreen() {
 
   if (!c) {
     return (
-      <Screen header={<LessonHeader progress={1} />} footer={<Button title="SELESAIKAN LEVEL" onPress={finish} />}>
+      <Screen header={<LessonHeader progress={1} />} footer={<Button title="SELESAIKAN LEVEL" onPress={finish} loading={finishing} />}>
         <EmptyState title="Soal belum diisi" message={`Tambahkan soal di src/content/levels/ untuk level "${level.title}".`} />
+      </Screen>
+    );
+  }
+
+  if (finishError) {
+    return (
+      <Screen
+        header={<LessonHeader progress={1} />}
+        footer={<Button title="SIMPAN ULANG" icon="refresh" onPress={finish} loading={finishing} />}
+      >
+        <View className="flex-1 items-center justify-center px-2">
+          <Ionicons name="cloud-offline-outline" size={56} color={colors.danger} />
+          <Text className="mt-4 text-center font-body-bold text-xl text-ink">Progres belum tersimpan</Text>
+          <Text className="mt-2 text-center font-body-md text-base text-ink-soft">
+            Semua soal sudah kamu jawab benar, tapi penyelesaian level gagal disimpan. Periksa koneksi internet lalu coba lagi.
+          </Text>
+          <Text className="mt-3 text-center font-body text-xs text-ink-muted">{finishError}</Text>
+        </View>
       </Screen>
     );
   }

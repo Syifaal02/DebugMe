@@ -211,7 +211,7 @@ export default function Profile() {
           bg="bg-danger-soft"
           color={colors.danger}
           value={`${hearts}/${MAX_HEARTS}`}
-          label={hearts < MAX_HEARTS && remaining > 0 ? `+1 dalam ${formatCountdown(remaining)}` : 'Hati penuh'}
+          label={hearts < MAX_HEARTS && remaining > 0 ? `Pulih dalam ${formatCountdown(remaining)}` : 'Hati penuh'}
         />
         <Tile icon="flame" bg="bg-sky-soft" color={colors.flame} value={`${currentStreak} Hari`} label="Api aktif" />
         <Tile icon="checkmark-circle" bg="bg-mint-bright" color={colors.mintDeep} value={`${completedCount}/${nodes.length}`} label="Level Selesai" />
@@ -256,7 +256,14 @@ export default function Profile() {
         })}
       </View>
 
-      <Button title="Keluar" variant="ghost" icon="log-out-outline" onPress={logout} className="mt-6" />
+      <Button
+        title="Tentang DebugMe"
+        variant="ghost"
+        icon="information-circle-outline"
+        onPress={() => router.push('/about')}
+        className="mt-6"
+      />
+      <Button title="Keluar" variant="ghost" icon="log-out-outline" onPress={logout} />
 
       {/* Modal Edit Profil */}
       <Modal visible={editOpen} animationType="slide" transparent onRequestClose={() => setEditOpen(false)}>

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayer } from 'expo-audio';
 import { router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -25,7 +25,7 @@ import { useAuthStore } from '@/stores/authStore';
 const STEPS: [number, string][] = [
   [0, 'Menyiapkan modul percabangan...'],
   [30, 'Memuat tantangan if & else...'],
-  [60, 'Menyiapkan modul Switch-Case...'],
+  [60, 'Menyiapkan operator logika & nested if...'],
   [90, 'Membangunkan DebugBot...'],
   [100, 'Siap belajar!'],
 ];
@@ -43,6 +43,21 @@ const BUBBLES = [
 const BASE_W = 390;
 const BASE_H = 844;
 const ease = Easing.inOut(Easing.ease);
+
+// Timer pembatas durasi suara meow-swipe (maks 2 detik). Disimpan di tingkat modul
+// (hanya ada satu Splash) agar handler gesture yang dibuat saat render tidak
+// menyentuh ref — aturan lint react-hooks/refs melarangnya.
+let swipeTimerId: ReturnType<typeof setTimeout> | null = null;
+function clearSwipeTimer() {
+  if (swipeTimerId) {
+    clearTimeout(swipeTimerId);
+    swipeTimerId = null;
+  }
+}
+function startSwipeTimer(onDone: () => void, ms: number) {
+  clearSwipeTimer();
+  swipeTimerId = setTimeout(onDone, ms);
+}
 
 /**
  * Splash Screen / Home Load:
@@ -70,9 +85,6 @@ export default function Splash() {
   const tapPlayer = useAudioPlayer(require('../../assets/sounds/meow.mp3'));
   const swipePlayer = useAudioPlayer(require('../../assets/sounds/meow-swipe.mp3'));
 
-  // Ref timer untuk membatasi durasi suara meow-swipe maksimal 2 detik
-  const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   // Skala: ikut lebar layar, dibatasi tinggi (layar pendek) dan dibatasi maksimum (tablet/desktop).
   const s = Math.min(width / BASE_W, (height / BASE_H) * 1.1, 1.6);
   const sv = height / BASE_H;
@@ -81,10 +93,7 @@ export default function Splash() {
   const cx = width / 2;
 
   const stopSwipeSound = useCallback(() => {
-    if (swipeTimerRef.current) {
-      clearTimeout(swipeTimerRef.current);
-      swipeTimerRef.current = null;
-    }
+    clearSwipeTimer();
     try {
       swipePlayer.pause();
       swipePlayer.seekTo(0);
@@ -114,22 +123,14 @@ export default function Splash() {
       swipePlayer.play();
 
       // Hentikan otomatis tepat setelah 2 detik (2000 ms)
-      swipeTimerRef.current = setTimeout(() => {
-        stopSwipeSound();
-      }, 2000);
+      startSwipeTimer(stopSwipeSound, 2000);
     } catch (err) {
       console.warn('Gagal memutar suara geser:', err);
     }
   }, [stopSwipeSound, swipePlayer]);
 
   // Bersihkan timer saat komponen dilepas
-  useEffect(() => {
-    return () => {
-      if (swipeTimerRef.current) {
-        clearTimeout(swipeTimerRef.current);
-      }
-    };
-  }, []);
+  useEffect(() => clearSwipeTimer, []);
 
   // Timeline Intro Gelap:
   // 0ms     : Muncul "DebugMe" + "Kuasai logika coding lewat tantangan seru!"
